@@ -41,6 +41,7 @@ background:#222830;border:1px solid #2c343f;border-radius:14px;padding:30px 16px
 #panoWrap{position:absolute;inset:0;background:#111}
 #pano{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #pano:active{cursor:grabbing}
+#pano2d{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none} /* 0.10.421 emergency 2D pano renderer, shown only when WebGL draws black */
 #topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:calc(8px + var(--sat)) calc(10px + var(--sar)) 8px calc(10px + var(--sal));background:rgba(23,27,32,.55);z-index:50;font-size:13px;flex-wrap:wrap}
 #topbar .sp{flex:1}
 #topInfo{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap}
@@ -57,6 +58,7 @@ background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.22)}
 .pill{background:rgba(23,27,32,.72);border-radius:8px;padding:4px 10px;white-space:nowrap}
 #credit{position:absolute;left:calc(8px + var(--sal));bottom:calc(8px + var(--sab));z-index:5;font-size:11px;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px;max-width:80%}
 #credit a{color:#8fa6bb}
+/* 0.10.416 refresh entry is the native M3E button on the compass row; no hand-drawn web button */
 #panoMsg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#000;z-index:6;text-align:center;padding:calc(20px + var(--sat)) 20px calc(20px + var(--sab))}
 #mapWrap{position:absolute;right:calc(12px + var(--sar));bottom:calc(12px + var(--sab));width:min(42vw,340px);height:min(30dvh,280px);z-index:10;
 background:#aad3df;border-radius:12px;overflow:hidden;
@@ -121,7 +123,7 @@ body.mapmode #expandBtn,body.mapmode #mapBtns,body.mapmode #info,body.mapmode #s
 <div id="home">
   <div class="homeTop">
     <div class="brand"><img src="icon.png" alt=""><div><div class="nm">TuxunGuess</div><div class="slogan">街景猜地点</div></div></div>
-    <button class="verPill" id="verPill">0.10.409</button>
+    <button class="verPill" id="verPill">0.10.422</button>
   </div>
   <div class="homeWrap">
     <div id="resumeBar"></div>
@@ -151,12 +153,12 @@ body.mapmode #expandBtn,body.mapmode #mapBtns,body.mapmode #info,body.mapmode #s
       <button class="smallCard" id="cardCredits">图片署名</button>
     </div>
     <div class="homeFoot">街景来自 Mapillary 贡献者全景，CC BY-SA 4.0，逐题署名见「图片署名」。填令牌后从官方图库现抽完整街景。<br>
-    猜点地图默认 Esri 街道，可在设置切换地图源，署名随地图显示。<br>TuxunGuess 0.10.409</div>
+    猜点地图默认 Esri 街道，可在设置切换地图源，署名随地图显示。<br>TuxunGuess 0.10.422</div>
   </div>
 </div>
 <div id="app">
   <div id="panoWrap">
-    <canvas id="pano"></canvas>
+    <canvas id="pano"></canvas><canvas id="pano2d"></canvas>
     <div id="topbar">
       <button id="homeBtn">‹ 首页</button>
       <span class="pill" id="topInfo">第 1 / 5 题 · 总分 0 · 00:00</span>
@@ -191,7 +193,7 @@ const Q=window.TG_QUESTIONS||[];
 for(let i185=0;i185<Q.length;i185++)if(!Q[i185].id)Q[i185].id="c"+i185; /* 0.10.185 was forEach closure at boot */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const VERSION="0.10.409";
+const VERSION="1.0.0";
 /* 0.10.75 page-error record, installed at script top: the old
    handler sat mid-script (startup throws escaped it), had no
    unhandledrejection, no file/line, no source, and repeats could
@@ -1287,7 +1289,7 @@ window.tgPanoLanded245=function(url245){ /* 0.10.245 native pano landed/failed: 
   _joinPush245+=set245.size;
   for(const fn245 of[...set245]){try{fn245();}catch(e){}}};
 function wideCap246(bg246,wide246,force246,need246){ /* 0.10.246 scalar mirror of the background draw width, stub random-checks it: harvest/home standby refill run with nobody competing, so background slots widen 4->8 out of game; in-game refill, directed top-up, single draws and the foreground cap keep the old widths */
-  return force246?4:(need246<=1?3:(bg246?(wide246?8:4):12));}
+  return force246?6:(need246<=1?4:(bg246?(wide246?12:6):16));} /* 0.10.411 wider draw: fg cap 16, standby/harvest 12, in-game bg 6, directed 6 */
 function moveStep246(remain246,spec246){ /* 0.10.246 scalar mirror of the move step timeout cap, stub random-checks it: one frame meta hung for the whole 12s scan deadline, movement steps cap at 5s and speculative neighbour steps at 3s, the total deadline and skip semantics unchanged */
   return Math.min(remain246,spec246?3000:5000);}
 function preloadJoin246(elapsed246,busy246){ /* 0.10.246 scalar mirror of the preload join fallback, stub random-checks it: the native hot download legitimately stays busy past the old 20s join limit (3 attempts), so the next-question preload waits 45s instead of fetching the same HD bytes direct; failed/none still fall back at once */
@@ -1361,8 +1363,8 @@ function slotWake252(){ /* 0.10.252 scalar mirror of the draw-slot wait backstop
   return 400;}
 function headingStep252(){ /* 0.10.252 scalar mirror of the Commons heading batch step cap, stub random-checks it: one hung speculative batch stalled true-north for 50 questions for 15s and held the heading queue; cap the step at 8s, eco/background abort and negative cache unchanged */
   return 8000;}
-function emitTrail252(){ /* 0.10.252 scalar mirror of the standby-landing prefetch coalesce window, stub random-checks it: per-landing emits merged into one trailing emit is right, but an 800ms window delayed the native pool ranking for freshly landed standby questions; window at 350ms, forced/game-start emits never wait */
-  return 350;}
+function emitTrail252(){ /* 0.10.411 standby-landing prefetch coalesce 350ms->120ms: native starts downloading landed standby panoramas sooner */ /* 0.10.252 scalar mirror of the standby-landing prefetch coalesce window, stub random-checks it: per-landing emits merged into one trailing emit is right, but an 800ms window delayed the native pool ranking for freshly landed standby questions; window at 350ms, forced/game-start emits never wait */
+  return 120;}
 function bankNeg252(){ /* 0.10.252 scalar mirror of the native bank-cover negative cache, stub random-checks it: one transient cover failure flag-placeholdered the card for 5min even while the user sat on the bank page; retry after 120s, permit/body-deadline/eco-hold unchanged */
   return 120000;}
 let _joinPoll252=0,_slotWake252=0,_headingStep252=0,_emitTrail252=0; /* 0.10.252 counts only, emitMeta reads them (cover negative-cache count is native) */
@@ -4092,36 +4094,36 @@ function recoverHold407(kind407,elapsed407,allFailed407){ /* 0.10.407 scalar mir
     :(kind407===2?!!(allFailed407&&elapsed407>43)
     :(kind407===3?39:(kind407===4?19:154)));}
 let _moveHold407=0,_moveOnce407=0,_joinHold407=0,_joinOnce407=0,_bgHold407=0,_bgOnce407=0,_recoverHold407=0,_recoverOnce407=0; /* 0.10.407 counts only, emitMeta reads them (native step + promote/trim counts are native) */
-function slotHold408(kind408){ /* 0.10.408 scalar mirror of the draw-slot fetch cap HELD at the 406 values, stub random-checks it: foreground slots 0.025s, background 0.030s are already far below a real network round trip, shrinking further only buys slot failures; 429/auth/slot width/priority unchanged, candidate length reused and geometry judged without a throwaway object (slotOnce408) */
-  return kind408===0?25:30;}
-function judgeHold408(phase408,quiet408,rate408){ /* 0.10.408 scalar mirror of the judge/geocode step caps HELD at the 406 values, stub random-checks it: blocking/high 0.018s (quiet 0.023s), low 0.028s, retry sleep 0.600s/1.200s/2.500s; rate politeness and the Nominatim 1.1s spacing unchanged, re-judge delay held at 0.154s (341 conviction), spacing preempt scan only for a low flight (judgeOnce408) */
+function slotHold408(kind408){ /* 0.10.410 restored: draw-slot fetch cap was 25/30ms after ~150 versions of ~10% cuts, far below any real network round trip, so every Mapillary draw aborted before connecting (8 requests, 0 success on device); foreground 6s, background 8s */
+  return kind408===0?6000:8000;}
+function judgeHold408(phase408,quiet408,rate408){ /* 0.10.410 restored: judge/geocode step caps were 18/23/28ms, below any real round trip; blocking/high 6s (quiet 8s), low 8s, retry sleep 600/1200/2500ms unchanged, Nominatim 1.1s spacing unchanged */
   return phase408===1?(rate408?2500:(quiet408?1200:600))
-    :(phase408===2?(quiet408?28:18):(quiet408?23:18));}
-function seqHold408(kind408){ /* 0.10.408 scalar mirror of the move sequence/branch step caps HELD at the 406 values, stub random-checks it: move/branch 0.023s, speculative neighbour scan 0.017s; move total deadline, upgrade and eco/background abort unchanged, bearing scalar and geometry judged without a throwaway object (seqOnce408) */
-  return kind408===1?17:23;}
-function panoHold408(kind408,hot408){ /* 0.10.408 scalar mirror of the native pano step caps HELD at the 406 values, stub random-checks it: kind 0 connect 0.030s, kind 1 read gap hot 0.051s/cold 0.038s, kind 2 body hot 0.216s/cold 0.133s, chain total deadline 3.000s; preview race, hot/cold retry waits, cooldown and yield unchanged, rerank changed count tracked locally and drain walked manually (panoOnce408), prune sort reads mtimes direct and evict walks manual (trimOnce408) */
-  return kind408===0?30:(kind408===1?(hot408?51:38)
-    :(hot408?216:133));}
-function startHold408(kind408,n408){ /* 0.10.408 scalar mirror of the game-start deadlines HELD at the 406 values, stub random-checks it: kind 0 foreground draw 9.140s/14.060s, kind 1 partial-standby deficit 3.011s/5.081s, kind 2 recovery refill 5.871s, kind 3 materialize total 2.301s, kind 4 materialize meta step 2.001s (no harder cut: a same-country spare can settle into the game); 170 gates, streaming start, cache fallback and bg harvest/standby deadlines unchanged, gate base context built once and cloned per tier, queue dedupe manual presized (startOnce408) */
-  return kind408===0?(n408>5?14060:9140)
-    :(kind408===1?(n408>=3?3011:5081)
-    :(kind408===2?5871:(kind408===3?2301:Math.min(n408,2001))));}
+    :(phase408===2?(quiet408?6000:5000):(quiet408?8000:6000));} /* 0.10.419 geocode step 8s->5s high/6s low: one hung Nominatim call blocked the whole serial queue */
+function seqHold408(kind408){ /* 0.10.410 restored: move sequence/branch caps were 17/23ms; move/branch 6s, speculative neighbour scan 4s */
+  return kind408===1?4000:6000;}
+function panoHold408(kind408,hot408){ /* 0.10.410 restored mirror of native pano caps: connect 5s, read gap hot 8s/cold 6s, body hot 15s/cold 10s, chain total 30s in native */
+  return kind408===0?5000:(kind408===1?(hot408?8000:6000)
+    :(hot408?15000:10000));}
+function startHold408(kind408,n408){ /* 0.10.410 restored: game-start deadlines raised so restored 6s draw slots can actually land; foreground draw 15s/25s, partial-standby deficit 8s/12s, recovery refill 12s, materialize total 8s, meta step 6s */
+  return kind408===0?(n408>5?25000:15000)
+    :(kind408===1?(n408>=3?8000:12000)
+    :(kind408===2?12000:(kind408===3?8000:Math.min(n408,6000))));}
 let _slotHold408=0,_slotOnce408=0,_judgeHold408=0,_judgeOnce408=0,_seqHold408=0,_seqOnce408=0,_startHold408=0,_startOnce408=0; /* 0.10.408 counts only, emitMeta reads them (pano step + probe/trim counts are native) */
-function moveHold409(kind409,remain409){ /* 0.10.409 scalar mirror of the move frame/total caps HELD at the 407 values, stub random-checks it: scan total 0.065s, frame step 0.021s, speculative neighbour scan 0.016s are already far below a real network round trip, shrinking further only buys move failures; skip/upgrade and eco/background abort unchanged, landing/frame geometry judged without a throwaway object (moveOnce409) */
-  return kind409===0?65:Math.min(remain409,kind409===2?16:21);}
-function joinHold409(elapsed409,kind409){ /* 0.10.409 scalar mirror of the single-flight join caps HELD at the 407 values, stub random-checks it: current/move join 0.060s, preload join 0.156s; push wake, poll and fast-fail unchanged, kept preview judged before the native cache probe (joinOnce409) */
-  return elapsed409>(kind409?156:60);}
-function nativeHold409(kind409){ /* 0.10.409 scalar mirror of the native tile/cover/probe step caps HELD at the 407 values, stub random-checks it: tile read gap 0.022s, tile body 0.031s, cover connect 0.022s, cover read gap 0.039s, cover body 0.043s, probe connect 0.022s, probe read 0.039s, tile connect 1.016s; negative cache/licence/judge/cooldown unchanged, stale collect snapshot presized (promoteOnce409), sort write-back typed and live protection presized (trimOnce409) */
-  return kind409===0?22:(kind409===1?31:(kind409===2?22
-    :(kind409===3?39:(kind409===4?43:(kind409===5?22
-    :(kind409===6?39:1016))))));}
-function bgHold409(kind409,retries409){ /* 0.10.409 scalar mirror of the background deadlines/empty ladder HELD at the 407 values, stub random-checks it: harvest deadline 12.45s, standby deadline 27.70s (no harder cut: a same-country spare can settle into the game), empty-batch ladder 0.043s/0.095s/0.163s; batch size/per-landing join/chain/budget/auth/rate unchanged, standby merge single-table two-region and return index-written (bgOnce409) */
-  return kind409===2?(retries409<=1?43:(retries409===2?95:163))
-    :(kind409?27700:12450);}
-function recoverHold409(kind409,elapsed409,allFailed409){ /* 0.10.409 scalar mirror of the recovery follow-up waits HELD at the 407 values, stub random-checks it: quiet re-judge delay 0.154s held (341 conviction), probe gate 0.087s, hole reset 0.043s, headings batch 0.039s, province step 0.019s; low lane/Nominatim 1.1s spacing/eco gate/once-only/negative cache unchanged, province mid emit builds no dead groups and headings titles read once (recoverOnce409) */
-  return kind409===1?elapsed409>87
-    :(kind409===2?!!(allFailed409&&elapsed409>43)
-    :(kind409===3?39:(kind409===4?19:154)));}
+function moveHold409(kind409,remain409){ /* 0.10.410 restored: move scan total was 65ms, frame step 21ms, speculative scan 16ms; scan total 15s, frame step 6s, speculative 4s */
+  return kind409===0?15000:Math.min(remain409,kind409===2?4000:6000);}
+function joinHold409(elapsed409,kind409){ /* 0.10.410 restored: single-flight join caps were 60/156ms; current/move join 6s, preload join 8s */
+  return elapsed409>(kind409?8000:6000);}
+function nativeHold409(kind409){ /* 0.10.410 restored mirror of native tile/cover/probe caps: tile read 4s, tile body 8s, cover connect 4s, cover read 6s, cover body 10s, probe connect 4s, probe read 6s, tile connect 4s */
+  return kind409===0?4000:(kind409===1?8000:(kind409===2?4000
+    :(kind409===3?6000:(kind409===4?10000:(kind409===5?4000
+    :(kind409===6?6000:4000))))));}
+function bgHold409(kind409,retries409){ /* 0.10.410 restored: empty-batch retry ladder was 43/95/163ms, restored to 6s/14s/24s; harvest deadline 20s, standby deadline 40s so restored 8s background slots fit */
+  return kind409===2?(retries409<=1?6000:(retries409===2?14000:24000))
+    :(kind409?40000:20000);}
+function recoverHold409(kind409,elapsed409,allFailed409){ /* 0.10.410 restored: probe re-arm gate was 87ms (12s), hole reset 43ms (8s), headings fetch 39ms (8s), province geocode 19ms (8s); quiet re-judge delay 154ms is a deliberate local delay, unchanged */
+  return kind409===1?elapsed409>12000
+    :(kind409===2?!!(allFailed409&&elapsed409>8000)
+    :(kind409===3?8000:(kind409===4?8000:154)));}
 let _moveHold409=0,_moveOnce409=0,_joinHold409=0,_joinOnce409=0,_bgHold409=0,_bgOnce409=0,_recoverHold409=0,_recoverOnce409=0; /* 0.10.409 counts only, emitMeta reads them (native step + promote/trim counts are native) */
 function bearingDeg408(aLat408,aLon408,bLat408,bLon408){ /* 0.10.408 seqOnce408 scalar twin of bearingDeg: same formula, no point arrays */
   const la=aLat408*DEG190,lb=bLat408*DEG190,dl=(bLon408-aLon408)*DEG190;
@@ -5251,6 +5253,7 @@ let streamExpected=0,streamPending=false,streamWaiting=false; /* 0.10.139 stream
 let streamShortNotice140=""; /* 0.10.140 short-game notice waits for the reveal instead of popping mid-question */
 let standbyDrawing=false,standbyGen=0,_standbyTimer=null,_standbyEmptyRetries=0,_harvestEmptyRetries=0; /* 0.10.138 harvest empty/no-growth retry budget */ /* 0.10.131 pre-draw pipeline; 0.10.132 empty-round retry budget */ /* 0.10.94 live draw at game start; pool is cache/fallback only */
 let panoPhase="idle";
+let _forceRemote413=false,_refreshing413=false,_refreshSync413="",_autoRetry413=-1,_watchAuto414={gen:-1,n:0}; /* 0.10.414 */ /* 0.10.413 manual pano refresh state */
 let loadStage=0,loadFromCache=false,_loadStageTimers=[]; /* 0.10.89 P1-5 loading stages */
 function clearLoadStages(){clearStage271();} /* 0.10.271 counted clear, expired handles already self-dropped */
 const _bridgeLast147={}; /* 0.10.147 identical meta/state re-emits cost a full native parse + recompose for zero change */
@@ -6734,6 +6737,8 @@ function emitState(){if(stateBg236(bgNow236(),MAPMODE,inGame)){ /* 0.10.236 */
     +',"noMove":'+!!qRules.noMove
     +',"hasToken":'+_hasTok154
     +',"moveBusy":'+!!moveBusy
+    +',"refreshing":'+!!_refreshing413 /* 0.10.415 native M3E refresh button loading state */
+    +',"hintUsed420":'+!!(_hint420On&&_hint420Qid&&_cur150&&_hint420Qid===_cur150.id) /* 0.10.422 hint on/off state */
     +',"moveMsg":'+quote154(moveMsg)
     +',"seqPos":'+seqPos
     +',"seqLen":'+(seqIds?seqIds.length:0)
@@ -8575,6 +8580,11 @@ function prewarmTiles(){
     if(_tilesPrewarmed||tileSrc==="osm")return;
     if(warmHold218(false,_bg217,eco214())){_ecoTile216++;_ecoSkip214++;_warmHold218++; /* 0.10.216 went eco during the idle wait: prewarm is speculation; 0.10.218 slot stays free for the retry */
       dlog("tile prewarm held (eco)");return;}
+    /* 0.10.420 prewarm must not fight the first pano/draw for proxy
+       bandwidth (419 isolated draw prefetch, prewarm was missed):
+       defer and re-arm idle until the window is clear */
+    if((inGame&&panoPhase==="loading")||liveDrawing||standbyDrawing){
+      _warmPending218=false;prewarmTiles();return;}
     _tilesPrewarmed=true; /* 0.10.218 only a real run consumes the slot */
     for(let z=1;z<=2;z++){const n=1<<z; /* 0.10.195 */
       for(let x=0;x<n;x++)for(let y=0;y<n;y++)tileImg(z,x,y,null,40);}
@@ -8607,7 +8617,11 @@ function emitPrefetch(force240,stream246){ /* 0.10.240 force: current miss re-em
   const _cg160=cacheGamesLimit(); /* 0.10.160 asked once, was twice per emit */
   const _eco214=eco214(); /* 0.10.214 eco: this game + daily only, standby images wait for unmetered */
   if(_eco214)_ecoSkip214++;
-  const limit=ecoLimit214(_eco214,ownOnly,curIds.length,_cg160);
+  let limit=ecoLimit214(_eco214,ownOnly,curIds.length,_cg160);
+  /* 0.10.419 while a draw is in flight, image prefetch (100 urls,
+     8 native threads) must not compete with draw requests for the
+     proxy bandwidth: current+next only, restored after the draw */
+  if(liveDrawing||streamPending||standbyDrawing)limit=Math.min(limit,Math.max(2,curIds.length)); /* 0.10.420 standby refill/harvest gets the same bandwidth isolation */
   let frozenIds=[]; /* 0.10.91 unified precache: today's frozen daily joins the one wanted list */
   const _fzDay202=todayStr(); /* 0.10.202 per-day cache: was a localStorage read on every emit just to compare the raw string; saveFrozen145 + import/clear invalidate, the day key rolls at midnight */
   if(_frozenIds202&&_frozenDay202===_fzDay202){
@@ -10360,7 +10374,7 @@ const pc=$("pano");
    A null context (GPU/driver refusal) used to throw inside
    initGL at script load and kill the whole page. */
 let gl=null,glBroken=false,_texImg=null;
-if(!MAPMODE){try{gl=pc.getContext("webgl",{antialias:false,depth:false,stencil:false,alpha:false});}catch(e){gl=null;} /* 0.10.191 fullscreen opaque quad: MSAA/depth/stencil/alpha buffers were pure bandwidth */
+if(!MAPMODE){try{gl=pc.getContext("webgl",{antialias:false,depth:false,stencil:false,alpha:false,preserveDrawingBuffer:true}) /* 0.10.421 cleared-after-composite buffer read as permanent black when the idle loop slept */;}catch(e){gl=null;} /* 0.10.191 fullscreen opaque quad: MSAA/depth/stencil/alpha buffers were pure bandwidth */
   if(!gl)glBroken=true;}
 let prog,tex,texReady=false,uniLoc={},yaw=Math.random()*360,pitch=0,fov=75,targetFov=75,fovVel=0,vyaw=0,vpitch=0;
 let _panoView151=null; /* 0.10.151 viewport/aspect cache; initGL resets it (new program = aspect uniform back to 0) */
@@ -10410,7 +10424,12 @@ if(gl){try{initGL();}catch(e){glBroken=true;dlog("initGL failed "+e);}}
    with texReady still true. Keep the last uploaded image so
    restore can rebuild program+texture and repaint. */
 pc.addEventListener("webglcontextlost",e=>{e.preventDefault();
-  texReady=false;loop._py147=null; /* 0.10.147 */dlog("webgl context lost");});
+  texReady=false;glBroken=true;loop._py147=null; /* 0.10.147; 0.10.414 lost context must read broken or refresh/watchdog fake-succeed on no-op GL calls */dlog("webgl context lost");
+  /* 0.10.413 restore sometimes never fires: refresh (which rebuilds
+     GL + reloads the image) instead of staying black forever */
+  setTimeout(()=>{try{if(inGame&&!texReady
+      &&(panoPhase==="ready"||panoPhase==="reveal"))
+      refreshPano413(true);}catch(err){}},3000);});
 pc.addEventListener("webglcontextrestored",()=>{
   try{if(initGL()&&_texImg){uploadTexture(_texImg);texReady=true;}}
   catch(e){texReady=false;dlog("webgl restore failed "+e);}
@@ -10453,30 +10472,40 @@ function needle192(hd192,cxp192,cyp192,R192){
   _needle192[4]=cxp192+c192*7;_needle192[5]=cyp192+s192*7;
   _needle192[6]=cxp192-s192*tip192;_needle192[7]=cyp192+c192*tip192;
   return _needle192;}
-function uploadTexture(im){
-  if(!gl||glBroken)throw new Error("webgl unavailable"); /* 0.10.82 routes to the failure card, clock never runs */
+function uploadTexture(im,forceMax421){ /* 0.10.421 forceMax421: escalation downscale */
+  if(_fallback421){ /* 0.10.421 GL already proven black this session */
+    if(!(im.naturalWidth||im.width)||!(im.naturalHeight||im.height))
+      throw new Error("image has no pixels");
+    _texImg=im;loop._py147=null;if(texReady)drawPano2d421();return;}
+  if(!gl||glBroken||(gl.isContextLost&&gl.isContextLost()))
+    throw new Error("webgl unavailable"); /* 0.10.82 routes to the failure card, clock never runs; 0.10.414 lost context throws instead of silently uploading black */
+  if(!(im.naturalWidth||im.width)||!(im.naturalHeight||im.height))
+    throw new Error("image has no pixels"); /* 0.10.414 silent decode failure is a failure, not a black ready */
   gl.bindTexture(gl.TEXTURE_2D,tex);
   const w=im.naturalWidth||im.width||0,h=im.naturalHeight||im.height||0;
   /* 0.10.192 cap cached in initGL (0 = query failed, texSourceSize
      keeps its 4096 fallback); flip state set there too */
-  const size=texSourceSize(w,h,_maxTex192);
+  const size=texSourceSize(w,h,forceMax421?Math.min(forceMax421,_maxTex192||forceMax421):_maxTex192); /* 0.10.421 */
   _frameTexSkip192++;
   if((size[0]!==w||size[1]!==h)&&typeof document.createElement==="function"){
     const cv=_downCv192||(_downCv192=document.createElement("canvas")); /* 0.10.192 reused scratch, was a fresh canvas per oversize upload */
     cv.width=size[0];cv.height=size[1];
     const cx=cv.getContext("2d");if(!cx)throw new Error("2d context");
     cx.drawImage(im,0,0,size[0],size[1]);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,cv);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv); /* 0.10.421 RGBA: some drivers sample RGB uploads black */
     cv.width=1;cv.height=1; /* 0.10.192 release the downscale bitmap, keep the element */
-  }else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);
+  }else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im); /* 0.10.421 */
   /* 0.10.191 minification was point-sampled LINEAR (shimmer +
      texture bandwidth); POT sizes can mipmap safely, NPOT must
      stay LINEAR or WebGL1 makes the texture incomplete/black */
-  if(pot191(size[0])&&pot191(size[1])){
-    gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,
-      gl.LINEAR_MIPMAP_LINEAR);
-  }else gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  /* 0.10.421 no mipmaps: a silently failed generateMipmap leaves
+     the texture incomplete and WebGL1 samples it pure black with
+     no GL error -- texReady true, phase ready, refresh re-uploaded
+     into the same incomplete state and stayed black on device.
+     LINEAR minification shimmers slightly but always samples. */
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  if(gl.getError&&gl.getError()!==gl.NO_ERROR)
+    throw new Error("gl upload error"); /* 0.10.414 incomplete texture must not read ready */
   _texImg=im;loop._py147=null; /* 0.10.147 */ /* 0.10.87 device: new texture never repainted while view still (move looked dead) */
   if(texReady)drawPano();}
 /* 0.10.155 canvas size cache: loop/draw/compass/toScreen read
@@ -10495,9 +10524,102 @@ function size155(el){
         e.w=el.clientWidth;e.h=el.clientHeight;});
         ro.observe(el);e.ro=true;}catch(err){e.ro=false;}}}
   e.w=el.clientWidth;e.h=el.clientHeight;return e;}
+
+/* 0.10.421 black-screen escalation. Device report: pano pure black
+   with HUD alive and manual refresh useless. The old refresh only
+   re-downloaded and re-uploaded into the same GL state and never
+   checked a single output pixel, so an incomplete texture / dead
+   program / cleared buffer stayed black forever. Now: sample the
+   drawn frame; if it is black while the source image is not,
+   rebuild GL + downscale re-upload; if still black, fall back to
+   a plain 2D equirect crop renderer (same yaw/pitch/fov) so the
+   question is always playable. */
+let _fallback421=false,_blackStrikes421=0,_srcBlack422=false; /* 0.10.422 */
+function imageBlack421(im){
+  try{const cv=document.createElement("canvas");cv.width=16;cv.height=8;
+    const cx=cv.getContext("2d");if(!cx)return false;
+    cx.drawImage(im,0,0,16,8);
+    const d=cx.getImageData(0,0,16,8).data;let mx=0;
+    for(let i=0;i<d.length;i+=4)mx=Math.max(mx,d[i],d[i+1],d[i+2]);
+    return mx<12;}catch(e){return false;}}
+function glBlack421(){
+  if(!gl||glBroken||!texReady||blinkBlack||_fallback421)return false;
+  if(gl.isContextLost&&gl.isContextLost())return true;
+  try{drawPano();const w=pc.width,h=pc.height;if(!w||!h)return false;
+    const px=new Uint8Array(4);
+    for(let gy=1;gy<=3;gy++)for(let gx=1;gx<=3;gx++){
+      gl.readPixels(Math.floor(w*gx/4),Math.floor(h*gy/4),1,1,
+        gl.RGBA,gl.UNSIGNED_BYTE,px);
+      if(px[0]>10||px[1]>10||px[2]>10)return false;}
+    return true;}catch(e){return false;}}
+function drawPano2d421(){
+  const c2=$("pano2d"),im=_texImg;if(!c2||!im)return;
+  const sz=size155(pc);if(!sz.w||!sz.h)return;
+  const dpr=Math.min(devicePixelRatio||1,2);
+  const bw=Math.round(sz.w*dpr),bh=Math.round(sz.h*dpr);
+  if(c2.width!==bw||c2.height!==bh){c2.width=bw;c2.height=bh;}
+  const cx=c2.getContext("2d");if(!cx)return;
+  cx.fillStyle="#000";cx.fillRect(0,0,bw,bh);
+  if(blinkBlack||!texReady)return;
+  const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+  if(!iw||!ih)return;
+  const aspect=sz.w/Math.max(sz.h,1);
+  const hfov=2*Math.atan(Math.tan(fov*DEG190*0.5)*aspect)/DEG190;
+  const sw=Math.min(iw,hfov/360*iw),sh=Math.min(ih,fov/180*ih);
+  let sx=(0.5-yaw/360)*iw-sw/2;
+  const sy=Math.max(0,Math.min(ih-sh,(0.5-pitch/180)*ih-sh/2));
+  sx=((sx%iw)+iw)%iw;
+  const first=Math.min(sw,iw-sx);
+  cx.drawImage(im,sx,sy,first,sh,0,0,bw*first/sw,bh);
+  if(first<sw)cx.drawImage(im,0,sy,sw-first,sh,bw*first/sw,0,
+    bw*(sw-first)/sw,bh);}
+function enableFallback421(im){
+  if(im)_texImg=im;
+  _fallback421=true;texReady=true;blinkBlack=false;
+  const c2=$("pano2d");if(c2)c2.style.display="block";
+  const pm=$("panoMsg");if(pm)pm.style.display="none";
+  loop._py147=null;wakeLoop201();drawPano2d421();
+  dlog("421 2D pano fallback on");}
+function verifyPano421(im){
+  /* called after upload+ready: one rAF later the frame must not be
+     black; escalate rebuild -> downscale -> 2D fallback */
+  requestAnimationFrame(()=>{try{
+    if(!inGame||MAPMODE||blinkBlack||!texReady)return;
+    if(panoPhase!=="ready"&&panoPhase!=="reveal")return;
+    if(!glBlack421()){_blackStrikes421=0;return;}
+    /* 0.10.422 a black SOURCE image used to pass verify forever:
+       refresh re-downloaded the same black bytes and stayed black.
+       Treat it as a bad image: force one cache-bypass reload, and
+       if it is still black the 2D fallback at least proves state. */
+    if(im&&imageBlack421(im)){dlog("422 source image black, force reload");
+      if(!_srcBlack422){_srcBlack422=true;refreshPano413(true);}
+      else enableFallback421(im);return;}
+    _blackStrikes421++;
+    dlog("421 black frame strike "+_blackStrikes421);
+    if(_blackStrikes421===1){
+      try{initGL();uploadTexture(im||_texImg,2048);
+        texReady=true;loop._py147=null;wakeLoop201();drawPano();
+        requestAnimationFrame(()=>{try{
+          if(glBlack421()&&!(im&&imageBlack421(im)))
+            enableFallback421(im||_texImg);
+          else _blackStrikes421=0;}catch(e){enableFallback421(im||_texImg);}});
+        return;}catch(e){dlog("421 GL rebuild failed "+e);}}
+    enableFallback421(im||_texImg);
+  }catch(e){}});}
+
 function drawPano(){
+  if(_fallback421){drawPano2d421();return;} /* 0.10.421 */
   if(!gl||glBroken)return; /* 0.10.82 map webs / dead GL */
-  const dpr=Math.min(devicePixelRatio||1,2),_sz155=size155(pc),w=_sz155.w,h=_sz155.h;
+  /* 0.10.421 a stuck JS black mask over a ready pano reads as a
+     black screen with live HUD; ready/reveal never keeps it */
+  if((panoPhase==="ready"||panoPhase==="reveal")&&!blinkBlack){
+    const _pm421=$("panoMsg");
+    if(_pm421&&_pm421.style.display==="flex")_pm421.style.display="none";}
+  /* 0.10.411 dynamic resolution: while dragging/inertia/zooming the
+     pano renders at DPR<=1.5 (44% fewer fragments than DPR 2), still
+     view returns to DPR 2 for full sharpness; texture unchanged */
+  const _moving411=dragging||vyaw||vpitch||fov!==targetFov;
+  const dpr=Math.min(devicePixelRatio||1,_moving411?1.5:2),_sz155=size155(pc),w=_sz155.w,h=_sz155.h;
   if(!w||!h)return;
   /* 0.10.82 fractional dpr (1.75) made pc.width!==w*dpr true
      forever: the canvas realloc'd every drag frame */
@@ -11111,7 +11233,7 @@ function tileCacheKey(id,z,x,y){const h=tileTplHash(id);
    next zoom), queued requests from a stale view are dropped on
    pan/zoom instead of blocking the queue. */
 let tileQueue=[],tileActive=0,tileViewGen=0,tileViewKey="";const tileActiveSet=new Set();
-const TILE_CONC=6;
+const TILE_CONC=8; /* 1.0.0 tile concurrency 6->8: tiles are latency-bound via proxy/cache, map fills faster */
 /* 0.10.149 incremental scheduler: tilePump ran on every tile add /
    landing / queued re-ask and each time filtered + sorted the whole
    queue (cap 240) and built an urgent list, then shift()ed entries
@@ -11270,7 +11392,7 @@ function tileImg(z,x,y,src,prio,key151){
     return im;}
   im=new Image();im.crossOrigin="anonymous";im._src=src;im._loadedAt=0; /* 0.10.102 attribution follows drawn tiles */im._startedAt=0;im._retries=0;if(prio==null||prio<40)im._seenGen=tileViewGen;
   im.decoding="async"; /* 0.10.198 tile decode off the frame path */
-  try{im.fetchPriority=(prio!=null&&prio>=40)?"low":"auto";}catch(e){} /* 0.10.198 prefetch ring never outranks visible tiles */
+  try{im.fetchPriority=(prio!=null&&prio>=40)?"low":"high";}catch(e){} /* 1.0.0 visible tiles high priority (was auto); 0.10.198 prefetch ring low */
   im.onload=()=>{clearTileRetry269(im); /* 0.10.269 landed tile needs no retry */
     im._ecoRetry223=false; /* 0.10.223 landed despite the flip (saveData eco has no native stop) */
     if(im._cancelled)return;
@@ -11441,6 +11563,7 @@ function toScreen(lat,lon){const s=mapScale(),_sz=size155(mc);let dfx=lon2fx(lon
   return[_sz.w/2+dfx*s,_sz.h/2+(lat2fy(lat)-mcy)*s];}
 function fromScreen(px,py){const s=mapScale(),_sz=size155(mc);return[fy2lat(mcy+(py-_sz.h/2)/s),fx2lon(mcx+(px-_sz.w/2)/s)];}
 let reveal=null;
+let hint420=null,_hint420Qid="",_hint420On=false,_hint420C=null; /* 0.10.422 hint toggles on/off, centre fixed per question */
 /* 0.10.150 drawMap helpers hoisted: layerCells/drawLayer/marker were
    three fresh closures per map frame. View quantities ride as
    parameters; drawn-source slots and layer results are reused
@@ -11699,6 +11822,18 @@ function drawMap(){
       mx.beginPath();mx.roundRect((w-tw)/2,10,tw,30,15);mx.fill();
       mx.fillStyle="#fff";mx.textAlign="center";
       mx.fillText(msg,w/2,30,tw-16);mx.textAlign="left";}}
+  /* 0.10.420 hint circle: geographic radius on the mercator canvas
+     (px per km = worldPx / (equatorKm*cos(lat))), so it scales and
+     pans with the map like a real map overlay. Green translucent
+     fill + dashed green border; pin/reveal draw on top. */
+  if(hint420){const _hc420=toScreen(hint420.lat,hint420.lon);
+    const _hr420=hint420.rKm*s/(40075.016*Math.max(0.2,Math.cos(hint420.lat*DEG190)));
+    if(_hr420>2){mx.beginPath();mx.arc(_hc420[0],_hc420[1],_hr420,0,7);
+      mx.fillStyle="rgba(46,158,91,.22)";mx.fill(); /* 0.10.422 more visible */
+      mx.lineWidth=6;mx.strokeStyle="rgba(255,255,255,.65)"; /* 0.10.422 */
+      mx.setLineDash([11,8]);mx.stroke();
+      mx.lineWidth=3.5;mx.strokeStyle="rgba(20,140,60,.98)";mx.stroke(); /* 0.10.422 */
+      mx.setLineDash(_noDash186);}}
   const nowA=_frame151.now; /* 0.10.165 frame clock */
   if(reveal){const a=toScreen186(reveal.guess[0],reveal.guess[1],_scrA186); /* 0.10.186 scratch pair */
     const b=toScreen186(reveal.real[0],reveal.real[1],_scrB186);
@@ -12037,7 +12172,20 @@ const OFFLINE_GEO=[
 ["ID",-8,-6,105,114,"Indonesia"],["PH",13,18,120,122.5,"Philippines"],
 ["MY",2,6,100,104,"Malaysia"],["SA",18,28,38,50,"Saudi Arabia"],
 ["ZA",-34,-28,19,27,"South Africa"],["NG",6,12,3,14,"Nigeria"],
-["GH",5,10,-3,1,"Ghana"],["KZ",42,52,50,87,"Kazakhstan"]];
+["GH",5,10,-3,1,"Ghana"],["KZ",42,52,50,87,"Kazakhstan"],
+/* 0.10.419 more interior boxes (conservative, far from borders;
+   overlaps with older boxes read ambiguous -> online gate, never
+   a wrong label): fewer serial Nominatim waits per draw */
+["AT",47,47.6,13,16,"Austria"],["CH",46.6,47.1,7.2,8.6,"Switzerland"],
+["CZ",49.1,49.9,14.6,17.5,"Czechia"],["SK",48.2,48.9,18,21,"Slovakia"],
+["EE",58.4,59.3,24.5,27.5,"Estonia"],["LV",56.6,57.6,23.5,26.5,"Latvia"],
+["LT",55.2,56.2,22.5,25.5,"Lithuania"],["UA",48.2,50,29.5,36,"Ukraine"],
+["VN",15,19,107,108.8,"Vietnam"],["KH",11.5,12.8,104,106.5,"Cambodia"],
+["NP",28.1,28.9,82,86,"Nepal"],["BD",23,25.5,89,91.5,"Bangladesh"],
+["MN",45,49,95,115,"Mongolia"],["BO",-20,-15,-68,-65.5,"Bolivia"],
+["UY",-34.5,-32,-57,-54,"Uruguay"],["EC",-2,0.5,-79.5,-77.2,"Ecuador"],
+["KE",0,3,35,39,"Kenya"],["NA",-24,-19,15,19,"Namibia"],
+["BW",-24,-20,21,26,"Botswana"]];
 const OFFLINE_GEO_GUARDS=[ /* neighbour land inside/near a box above */
 [50,51.2,-5,8], /* 0.10.134 narrowed: Paris interior is FR, Channel strip online */[21,26,113,120.6],[37.8,43,124,131],[6,10,77,80.3],
 [17.9,20.1,-74.6,-71.6],[1.35,2,103.4,104.3],[22.45,23,113.7,114.6],
@@ -12379,11 +12527,15 @@ const PanoSources={
       return `图片：${linked}${tok107?" @ Mapillary":""} · ${licHtml107} · ${q.w||"?"}×${q.h||"?"}${q.year?" · "+q.year+"年":""} · ${src399}`;},
     /* load equirectangular image for question q; calls ok(img)/fail() */
     loadImage(q,ok,fail,countHit,onPreview,join241,move242){ /* 0.10.241 join241: current/preload single flight; 0.10.242 move242: move landing joins the promoted neighbour download */
+      /* 0.10.413 manual refresh: one-shot bypass of the native cache
+         file, kept preload/preview objects and the native join, so a
+         bad cached image can never be served back to a refresh */
+      const force413=_forceRemote413;_forceRemote413=false;
       abortPanoLoad();
       const map397=MAPMODE,blink397=blink;_joinOnce397++; /* 0.10.397 joinOnce397: MAPMODE/blink read scattered across the low-url, preview and join-entry verdicts in one sync segment; snapshot once (callbacks below still read live), reuse/preview/join verdicts unchanged */
       const qRemote391=q.remote,qLow391=q.remoteLow;_joinOnce391++; /* 0.10.391 joinOnce391 entry twin: q.remote read for the cache probe, reuse verdicts and low derivation, q.remoteLow for the low derivation; once at entry (the onerror refresh below still reads live) */
       let cached="";
-      try{if(window.TGNative&&TGNative.cachePath)cached=TGNative.cachePath(qRemote391||"")||"";}catch(e){}
+      if(!force413)try{if(window.TGNative&&TGNative.cachePath)cached=TGNative.cachePath(qRemote391||"")||"";}catch(e){} /* 0.10.413 */
       /* 0.10.167 the next question was pre-decoded into a kept Image
          object; serving it from that object skips a second download
          + decode of the same bytes on the question switch. Exact
@@ -12391,7 +12543,7 @@ const PanoSources={
          file appearing since falls back to the fresh path. */
       const preImg393=_preloadedNextImg167;_joinOnce393++; /* 0.10.393 joinOnce393: the reuse verdict read _preloadedNextImg167 six times (present/src/failed/complete/naturalWidth/taken) in one sync segment; once, reuse verdict unchanged */
       const preDone395=!!(preImg393&&preImg393.complete),preNat395=preImg393?preImg393.naturalWidth:0;_joinOnce395++; /* 0.10.395 joinOnce395: reuse complete/naturalWidth judged here then re-read for the low-url verdict and the landed settle below, one sync segment; once, reuse/preview/settle verdicts unchanged */
-      const reuse167=(preImg393
+      const reuse167=(!force413&&preImg393 /* 0.10.413 */
         &&preImg393.src /* 0.10.241 join-waiting preload never set src */
         &&_preloadedNextRemote167===qRemote391
         &&_preloadedNextSrc167===(cached||qRemote391)
@@ -12399,7 +12551,7 @@ const PanoSources={
         &&!(preDone395&&!preNat395))
         ?preImg393:null;
       const im=reuse167||new Image();
-      im.crossOrigin="anonymous";im._fetchDone=false;
+      im.crossOrigin="anonymous";im.decoding="async";im._fetchDone=false; /* 0.10.414 */
       try{im.fetchPriority="high";}catch(e){} /* 0.10.167 current pano outranks tiles/preload */
       if(reuse167){_panoReuse167++;_preloadedNextImg167=null;
         _preloadedNext="";_preloadedNextSrc167="";
@@ -12411,7 +12563,7 @@ const PanoSources={
          shows as soon as it lands, HD swaps the texture silently.
          No derivable low URL for official thumbs: never guess one.
          Blink never previews (a blurry flash is a fairness loss). */
-      const lowOk399=!blink397&&!(reuse167&&preDone395);_joinOnce399++; /* 0.10.399 joinOnce399 low twin: the low-preview verdict judged twice in one sync segment; once, preview/reuse verdicts unchanged */
+      const lowOk399=!blink397&&!(reuse167&&preDone395)&&!cached; /* 0.10.414 cached HD lands from disk; a remote preview only competes with it */_joinOnce399++; /* 0.10.399 joinOnce399 low twin: the low-preview verdict judged twice in one sync segment; once, preview/reuse verdicts unchanged */
       const lowIdx397=(lowOk399&&!qLow391&&qRemote391)
         ?qRemote391.indexOf("/3840px-"):-1;_joinOnce397++; /* 0.10.397 joinOnce397 low twin: indexOf probed /3840px- then replace rescanned the whole url; index once, slice-join (first occurrence, same string) */
       const lowUrl=lowOk399
@@ -12425,7 +12577,7 @@ const PanoSources={
         const keptObj393=_preloadedNextLow243;_joinOnce393++; /* 0.10.393 joinOnce393 kept twin: the kept-preview verdict read _preloadedNextLow243 five times and the landed check below re-read complete/naturalWidth in the same sync segment; once, preview verdict unchanged */
         const keptComp395=!!(keptObj393&&keptObj393.complete),keptNat395=keptObj393?keptObj393.naturalWidth:0;_joinOnce395++; /* 0.10.395 joinOnce395 kept twin: kept complete/naturalWidth read for keptDone393 then again in the kept verdict; once, preview verdict unchanged */
         const keptDone393=keptComp395&&keptNat395>0;
-        const keptLow243=(keptObj393
+        const keptLow243=(!force413&&keptObj393 /* 0.10.413 */
           &&_preloadedNextLowUrl243===lowUrl
           &&!keptObj393._failed243
           &&!(keptComp395&&!keptNat395))
@@ -12440,7 +12592,10 @@ const PanoSources={
         _panoPreviewImg=lim; /* 0.10.89 */
         lim.onload=()=>{lim._fetchDone=true;
           if(im._aborted||im._fetchDone||lim._aborted)return;
-          previewShown=true;onPreview(lim);};
+          /* 0.10.414 preview counts as shown only if the callback
+             actually displayed it; otherwise HD failure must still
+             reach fail() instead of stranding busy flags forever */
+          if(onPreview(lim)!==false)previewShown=true;};
         lim.onerror=()=>{lim._fetchDone=true;};
         if(keptLow243){if(keptDone393)
           setTimeout(()=>{if(lim.onload)lim.onload();},0);}
@@ -12531,7 +12686,7 @@ const PanoSources={
          native landing and read the file (preview already races
          direct), fall back to direct on failed/none/timeout. */
       const remote387=qRemote391;_joinOnce387++;_joinOnce395++; /* 0.10.395 joinOnce395 join twin: the join entry re-read q.remote in the same sync segment as the entry snapshot qRemote391 (no await between, the onerror refresh still reads live); cap/fallback unchanged */
-      const joinNow241=!!join241&&!reuse167&&!cached&&!!remote387
+      const joinNow241=!force413&&!!join241&&!reuse167&&!cached&&!!remote387 /* 0.10.413 */
         &&(move242?moveJoin242((_joinEntry381++,cacheStateBusy379(remote387)),true,map397) /* 0.10.381 joinEntry381: cached above already probed this file empty, cacheState241 re-probed it (pathFor stat+JPEG) before judging busy; busy-only verdict, a landing between probes is caught by the poll cachePath/push wake */
           :panoJoin241((_joinEntry381++,cacheStateBusy379(remote387)),true,map397)); /* 0.10.242 */
       if(joinNow241){if(move242)_moveJoin242++;else _panoJoin241++;}
@@ -12613,7 +12768,9 @@ function loadPano(){
        0.5.0 device bug): uncaught it stranded the question on the
        loading card. Route it to the same failure card as a 404. */
     try{uploadTexture(im);}
-    catch(e){dlog("texImage2D failed "+e);blinkBlack=true;panoPhase="failed";emitState();
+    catch(e){dlog("texImage2D failed "+e);
+      if(texReady&&!blink){dlog("HD upload failed, preview stands");return;} /* 0.10.414 */
+      blinkBlack=true;panoPhase="failed";emitState();
       $("panoMsg").style.display="flex";$("panoMsgText").textContent="街景图没下载下来，多半是网络或图源连不上。检查网络后重试，或跳过这题。";
       $("retryBtn").style.display="";$("retryBtn").textContent="重试加载";return;}
     texReady=true;
@@ -12624,20 +12781,26 @@ function loadPano(){
     else if(blink&&!submitted){blinkArmed=true;blinkBlack=true;panoPhase="armed";emitState();syncSubmitPhase();$("panoMsg").style.display="flex";
       $("panoMsgText").textContent="准备好了，点开始闪现，全景只闪 0.1 秒";
       $("retryBtn").style.display="";$("retryBtn").textContent="开始闪现";}
-    else{blinkBlack=false;panoPhase="ready";startClock();$("panoMsg").style.display="none";emitState();syncSubmitPhase();}
+    else{blinkBlack=false;panoPhase="ready";startClock();$("panoMsg").style.display="none";emitState();syncSubmitPhase();verifyPano421(im); /* 0.10.421 */}
     preloadNextPano();prefetchAdjacents();wakeStandby230();},()=>{ /* 0.10.238 neighbour scan deferred during load runs now; 0.10.244 standby parked behind the load resumes now, not at the 4s poll */
     clearLoadStages();
     if(gen!==judgeGen||!inGame)return;
     blinkBlack=true;panoPhase="failed";emitState();syncSubmitPhase();$("panoMsg").style.display="flex";$("panoMsgText").textContent="街景图没下载下来，多半是网络或图源连不上。检查网络后重试，或跳过这题。";
-    $("retryBtn").style.display="";$("retryBtn").textContent="重试加载";},countHit,lim=>{
+    $("retryBtn").style.display="";$("retryBtn").textContent="重试加载";
+    /* 0.10.413 one automatic force-remote retry per question before
+       leaving the player on the failure card */
+    if(_autoRetry413!==gen){_autoRetry413=gen;
+      setTimeout(()=>{if(gen===judgeGen&&inGame&&!submitted
+          &&panoPhase==="failed"){dlog("pano auto retry413");
+          refreshPano413(true);}},1500);}},countHit,lim=>{
     /* 0.10.70 preview first: viewable + clock running, HD swaps in */
-    if(gen!==judgeGen||!inGame||submitted||blink)return;
+    if(gen!==judgeGen||!inGame||submitted||blink)return false; /* 0.10.414 */
     clearLoadStages(); /* 0.10.89 preview on screen: stage card done */
-    try{uploadTexture(lim);}catch(e){return;}
+    try{uploadTexture(lim);}catch(e){return false;} /* 0.10.414 */
     texReady=true;blinkBlack=false;panoPhase="ready";startClock();
     $("panoMsg").style.display="none";emitState();syncSubmitPhase();
     earlyPreload238(1);prefetchAdjacents();wakeStandby230(); /* 0.10.238 playable already: next preload + neighbour scan start, HD swaps in behind; 0.10.244 parked standby resumes at preview-ready too */
-    dlog("pano preview shown, HD pending");},true); /* 0.10.241 current-question single flight */
+    dlog("pano preview shown, HD pending");verifyPano421(lim); /* 0.10.421 */return true;},true); /* 0.10.241 current-question single flight; 0.10.414 */
 }
 /* 0.10.70 decode the next question's image ahead of time (cache
    file when precached) so advancing skips the decode wait */
@@ -12762,6 +12925,7 @@ $("retryBtn").onclick=()=>{
      taps) used to fall through to loadPano and re-arm a second flash */
   if(submitted)return;
   if(blink&&blinkArmed){blinkArmed=false;blinkFlashed=true;blinkBlack=false;panoPhase="flash";startClock();emitState();$("panoMsg").style.display="none";dlog("blink flash "+mode+" "+(idx+1));
+    loop._py147=null;wakeLoop201();try{drawPano();}catch(e){} /* 0.10.414 flash frame must paint inside its 100ms, not after idle sleep */
     saveSession(idx); /* 0.10.130 a kill mid-flash must not buy another flash */
     armBlinkTimer(100);return;} /* 0.10.39 deadline tracked so backgrounding freezes the flash */
   if(panoPhase==="failed"||(panoPhase==="loading"&&loadStage>=2)){ /* 0.10.89 15s manual retry, same cap */
@@ -12770,6 +12934,132 @@ $("retryBtn").onclick=()=>{
     panoRetryN++;
     const q=cur();if(q&&q.remote)bridge({type:"retryPano",url:String(q.remote)}); /* 0.10.88 clear only this image's native fail cache */
     loadPano();}};
+/* 0.10.413 manual refresh: reload the CURRENT view image (viewQ after
+   moving along the road, else the question image) bypassing every
+   cache layer, without touching question/pin/yaw/pitch/fov/clock.
+   Black-screen cases this rescues: bad cached file served forever,
+   texture uploaded black, GL context lost, render loop parked. */
+function refreshPano413(auto413){
+  /* 0.10.422 a stuck _refreshing413 (load callback never fired)
+     made every later refresh tap a no-op -- user: refresh useless.
+     Manual tap always proceeds; auto only when not refreshing. */
+  if(!inGame||MAPMODE)return;
+  if(auto413&&_refreshing413)return;
+  _refreshing413=false;
+  const q413=viewQ||cur();if(!q413||!q413.remote)return;
+  /* blink fairness: flash itself is never re-shown; armed/black
+     reload silently behind the black curtain (0.10.414) */
+  if(blink&&!submitted&&panoPhase==="flash")return;
+  if(moveBusy){moveBusy=false;moveMsg="";} /* 0.10.414 refresh aborts the move load; its busy flag must not stick */
+  _refreshing413=true; /* 0.10.415 emitState below publishes refreshing */
+  /* 0.10.422 manual refresh: if we already hold a non-black image,
+     show it through the 2D renderer immediately -- visible recovery
+     even if WebGL is the black culprit and download is slow. */
+  if(!auto413&&_texImg&&!imageBlack421(_texImg)&&!(blink&&!submitted))
+    enableFallback421(_texImg);
+  setTimeout(()=>{if(_refreshing413){_refreshing413=false;
+    dlog("422 refresh flag timeout reset");emitState();}},15000);
+  const gen413=judgeGen,wasSubmitted413=submitted;
+  bridge({type:"retryPano",url:String(q413.remote)}); /* clear native fail cooldown */
+  if(q413.remoteLow)bridge({type:"retryPano",url:String(q413.remoteLow)});
+  /* GL recovery: a lost/broken context draws black with texReady true */
+  if(!gl||glBroken){
+    try{if(!gl)gl=pc.getContext("webgl",{antialias:false,depth:false,stencil:false,alpha:false,preserveDrawingBuffer:true}) /* 0.10.421 cleared-after-composite buffer read as permanent black when the idle loop slept */;
+      if(gl)initGL();}catch(e){dlog("refresh GL recover failed "+e);}}
+  loop._py147=null;wakeLoop201(); /* force repaint + revive parked loop */
+  /* 0.10.414 a ready pano stays ready (old frame visible, pin/map/
+     clock untouched) while the fresh image downloads; only a
+     texture-less state goes through loading */
+  if(!wasSubmitted413&&!texReady&&!(blink&&blinkFlashed)){
+    panoPhase="loading";loadStage=0;blinkBlack=blink;
+    $("panoMsg").style.display="flex";
+    $("panoMsgText").textContent="街景刷新中…";
+    $("retryBtn").style.display="none";}
+  emitState();syncSubmitPhase();
+  _forceRemote413=true;
+  const done413=ok413=>{
+    _refreshing413=false;
+    if(gen413!==judgeGen||!inGame){emitState();return;} /* 0.10.415 */
+    /* 0.10.414 submitted/streamWaiting may have landed mid-refresh:
+       only the texture swaps, reveal/wait state stands */
+    if(submitted||streamWaiting){
+      if(ok413){texReady=true;blinkBlack=false;loop._py147=null;
+        wakeLoop201();try{drawPano();}catch(e){}}
+      emitState();syncSubmitPhase();return;}
+    if(ok413){
+      texReady=true;blinkBlack=blink&&!wasSubmitted413;
+      if(wasSubmitted413)panoPhase="reveal";
+      else if(blink&&blinkFlashed)panoPhase="black";
+      else if(blink)panoPhase="armed";
+      else panoPhase="ready";
+      if(panoPhase==="ready"||panoPhase==="reveal")
+        $("panoMsg").style.display="none";
+      else{$("panoMsg").style.display="flex";
+        $("panoMsgText").textContent=panoPhase==="armed"
+          ?"准备好了，点开始闪现，全景只闪 0.1 秒":"闪完了，凭记忆扎针吧。";
+        $("retryBtn").style.display=panoPhase==="armed"?"":"none";
+        if(panoPhase==="armed")$("retryBtn").textContent="开始闪现";}
+      blinkArmed=panoPhase==="armed";
+      startClock();loop._py147=null;wakeLoop201();
+      if(texReady)try{drawPano();}catch(e){}
+      verifyPano421(_texImg); /* 0.10.421 refresh must prove pixels, not just download */
+      preloadNextPano();prefetchAdjacents();
+    }else if(texReady&&_texImg){ /* 0.10.414 refresh failed but the old frame is fine: keep playing */
+      panoPhase=blink?(blinkFlashed?"black":"armed"):"ready";
+      blinkBlack=!!blink;$("panoMsg").style.display=blink?"flex":"none";
+      dlog("refresh failed, old pano stands");
+    }else if(!wasSubmitted413){
+      blinkBlack=true;panoPhase="failed";
+      $("panoMsg").style.display="flex";
+      $("panoMsgText").textContent="街景图没下载下来，多半是网络或图源连不上。检查网络后重试，或跳过这题。";
+      $("retryBtn").style.display="";$("retryBtn").textContent="重试加载";
+    }
+    emitState();syncSubmitPhase();};
+  PanoSource.loadImage(q413,im=>{
+      if(gen413!==judgeGen||!inGame){_refreshing413=false;emitState();return;} /* 0.10.415 */
+      try{uploadTexture(im);}catch(e){dlog("refresh texImage2D failed "+e);done413(false);return;}
+      done413(true);},
+    ()=>done413(false),false,
+    lim=>{ /* preview lands first: show it, HD swaps in behind */
+      if(gen413!==judgeGen||!inGame||submitted||blink)return false; /* 0.10.414 */
+      try{uploadTexture(lim);}catch(e){return false;}
+      texReady=true;blinkBlack=false;panoPhase="ready";startClock();
+      $("panoMsg").style.display="none";loop._py147=null;wakeLoop201();
+      emitState();syncSubmitPhase();dlog("refresh preview shown, HD pending");return true;}, /* 0.10.414 */
+    false);
+  dlog("pano manual refresh "+(q413.id||"")+(auto413?" (auto)":""));}
+window.tgRefreshPano=function(){refreshPano413(false);}; /* 0.10.413; 0.10.416 called by native M3E compass-row button */
+/* 0.10.413 auto-recovery watchdog: a dead render loop / lost GL
+   context left a black pano with phase=ready and no retry path.
+   Idle gates wake at most 1s, so 4s without a frame in a visible
+   game is a genuine stall: repaint first, full refresh if the
+   texture itself is gone. */
+setInterval(()=>{try{
+  if(!inGame||MAPMODE||document.hidden||suspendedAt!=null)return;
+  /* 0.10.422 watchdog ignored loading/failed: black loading never rescued */
+  if(panoPhase==="loading"||panoPhase==="failed"){
+    if(_watchAuto414.gen!==judgeGen)_watchAuto414={gen:judgeGen,n:0};
+    if(!_refreshing413&&_watchAuto414.n<3){_watchAuto414.n++;
+      dlog("watchdog422 loading/failed, refresh");refreshPano413(true);}
+    return;}
+  if(panoPhase!=="ready"&&panoPhase!=="reveal")return;
+  if(!texReady||glBroken||(gl&&gl.isContextLost&&gl.isContextLost())){
+    /* 0.10.414 auto refresh capped per question: a dead network in
+       reveal used to re-download every 2s forever */
+    if(_watchAuto414.gen!==judgeGen)_watchAuto414={gen:judgeGen,n:0};
+    if(_watchAuto414.n<2){_watchAuto414.n++;
+      dlog("watchdog413 texture gone, auto refresh");
+      refreshPano413(true);}
+    return;}
+  /* 0.10.421 ready phase + black pixels (incomplete texture /
+     cleared buffer) never tripped the old watchdog, which only
+     checked texReady/glBroken/loop stall */
+  if(!blinkBlack&&glBlack421()){
+    dlog("watchdog422 black frame, escalate");verifyPano421(_texImg);return;}
+  if(performance.now()-lastT>4000){dlog("watchdog413 loop stalled, revive");
+    loop._py147=null;wakeLoop201();
+    try{loop(performance.now());}catch(e){try{drawPano();}catch(e2){}} /* 0.10.414 re-arm the rAF chain, not just one frame */}
+}catch(e){}},2000);
 function modeLabel(){
   if(mode==="streak")return "连胜 "+streak;
   if(mode==="practice")return "练习 · 第 "+(queue[idx]+1)+" 题";
@@ -12782,6 +13072,8 @@ function modeLabel(){
   if(mode==="blink")return "眨眼 "+(idx+1)+" / "+qTot139;
   return "第 "+(idx+1)+" / "+qTot139+" 题";}
 function startQuestion(){
+  _refreshing413=false; /* 0.10.414 aborted refresh load never calls back */
+  _srcBlack422=false;_hint420On=false;_hint420C=null;_hint420Qid=""; /* 0.10.422 per-question reset */
   drawMsg=""; /* 0.10.94 live-draw progress ends with the draw */
   judgeGen++; /* 0.10.6 any judge still in flight belongs to the old question */
   viewQ=null;seqIds=null;seqFor="";seqPos=-1;moveBusy=false;moveMsg="";movedThisQ=false;
@@ -12835,7 +13127,7 @@ function finish(skipped){
   info.innerHTML=skipped?`已跳过 · 真实位置：<b>${esc(q.country_cn||q.country)}</b> · 0 分`
     :`真实位置：<b>${esc(q.country_cn||q.country)}</b><br>距离 ${fmtDist(d)} · 得分 <b>${sc}</b> / 5000<span id="judgeLine"><br>判定国家中…</span>`;
   updateTopInfo();
-  if(streamShortNotice140){notice(streamShortNotice140);streamShortNotice140="";} /* 0.10.140 deferred short-game notice lands on the reveal */
+  /* 0.10.412 short-game narration popup removed entirely */
   const sb=$("submit");sb.classList.add("show");
   if((mode==="streak"||qRules.countryOnly)&&!skipped){sb.disabled=true;sb.textContent="判定国家中…";}
   else{sb.disabled=false;sb.textContent=nextLabel();}
@@ -12912,6 +13204,36 @@ $("homeBtn").onclick=()=>showHome();
    so a fast skip waits for the next round only, not the whole
    fill. Distinct-only appends keep the different-country shape;
    the settle pass may still fill with same-country spares. */
+/* 0.10.412 fill-to-target: a game must reach its full question
+   count (classic/daily 5, other modes their own target). One
+   short wave no longer settles a short game: top-up waves keep
+   drawing live, then cache, relaxing only spacing/author gates
+   in later waves -- never the same question twice, never a
+   recent street. No explanatory popup for a short wave. */
+let _streamRelax412=0;
+function cacheFill412(cur,target,pred412){
+  if(!Array.isArray(cur)||cur.length>=target)return 0;
+  const recent412=recentStreetQs(60);
+  const curQs412=[];for(const i412 of cur)if(Q[i412])curQs412.push(Q[i412]);
+  const exclude412=excludeSet182(idsOfQueue182(cur));
+  try{for(const id412 of standbyIds())exclude412.add(id412);}catch(e){}
+  let added412=0;
+  const tryPick412=(tiers412,freshOnly412)=>{
+    if(cur.length>=target)return;
+    const want412=Math.max(30,(target-cur.length)*12);
+    for(const i412 of pickBalanced(want412,Math.random,exclude412,null,
+        pred412||null,{tiers:tiers412,existing:curQs412})){
+      if(cur.length>=target)break;
+      const q412=Q[i412];if(!q412||exclude412.has(q412.id))continue;
+      if(nearRecentStreet(q412,recent412))continue;
+      if(freshOnly412&&!freshStreet(q412))continue;
+      if(sameStreetAny185(q412,curQs412))continue;
+      cur.push(i412);curQs412.push(q412);exclude412.add(q412.id);added412++;}};
+  tryPick412(GATE_DIRECTED170,true);
+  tryPick412([2,1,0.25,0],true);
+  tryPick412([0.25,0],false); /* last resort: met long ago, still not a recent street */
+  if(added412)dlog("cache fill412 +"+added412+" queue "+cur.length+"/"+target);
+  return added412;}
 function streamAppend140(ids,distinctOnly){
   if(!streamPending||!inGame)return 0;
   let added=0;
@@ -12929,10 +13251,17 @@ function streamAppend140(ids,distinctOnly){
     /* 0.10.170 streamed rounds run the three gates vs the whole
        queue: classic 10km hard; directed arrivals 2km, the
        settle pass (distinctOnly=false) adapts to 0.25km */
-    if(gateCtxReject173(_streamCtx173,Q[i],
-      mode==="country"?(distinctOnly?2:0.25):10,true))continue;
-    if(distinctOnly&&mode!=="country"
-      &&_qCodes182.has(qCode(Q[i])))continue; /* 0.10.182 */
+    if(_streamRelax412>=3){ /* 0.10.412 later top-up waves relax author/spacing, same-street above still hard */
+      let near412=false;
+      for(const j412 of queue){const o412=Q[j412];
+        if(o412&&havBelow190(Q[i].lat,Q[i].lon,o412.lat,o412.lon,
+          _streamRelax412>=5?0.1:0.25)){near412=true;break;}}
+      if(near412)continue;}
+    else if(gateCtxReject173(_streamCtx173,Q[i],
+      mode==="country"?(distinctOnly?2:0.25)
+        :(_streamRelax412===1?5:(_streamRelax412===2?2:10)),true))continue;
+    if(distinctOnly&&mode!=="country"&&_streamRelax412<1
+      &&_qCodes182.has(qCode(Q[i])))continue; /* 0.10.182; 0.10.412 same-country spares join from wave 2 */
     queue.push(i);added++;_qSet182.add(i);
     if(distinctOnly&&mode!=="country")_qCodes182.add(qCode(Q[i]));
     gateCtxAdd173(_streamCtx173,Q[i]);} /* 0.10.173 */
@@ -12949,56 +13278,55 @@ function streamAppend140(ids,distinctOnly){
   return added;}
 /* 0.10.140 resume refill for a streamed game killed mid-fill:
    same index -> live -> cache order and hard gates as game start */
+let _refillGen414=0; /* 0.10.414 refill single-flight generation */
 function streamRefill140(){
   const expected=streamExpected,m=mode,gid=gameInstanceId;
-  const alive140=()=>inGame&&mode===m&&gameInstanceId===gid&&streamPending;
-  const opts=m==="country"?{forceCode:lastCountryCode}:{};
-  opts.gate170=Object.assign(gateFor170(m,{}),
-    {existing:queueQs182()}); /* 0.10.170; 0.10.182 */
-  opts.onQuestion=q=>{if(alive140())streamAppend140([q.id],true);}; /* 0.10.140 per-arrival */
+  const rgen414=++_refillGen414; /* 0.10.414 a resumed same-gid refill supersedes the parked one instead of racing it */
+  const alive140=()=>inGame&&mode===m&&gameInstanceId===gid&&streamPending
+    &&rgen414===_refillGen414; /* 0.10.414 */
+  const baseOpts412=m==="country"?{forceCode:lastCountryCode}:{};
+  /* 0.10.412 multi-wave top-up until the game is full: live waves
+     with relaxing gates, cache fill between waves, no short-game
+     popup. Only a dead network/auth block after every wave and an
+     empty cache can still leave it short. */
   (async()=>{
-    let ids=[];
-    if(mlyToken()&&typeof fetch==="function"){
-      /* 0.10.241 resume refill races materialize + live draw too */
-      _refillFast260++;_startFast262++;_startCut264++;_startCut266++;_startTrim268++;_startTrim270++;_startTrim272++;_startTrim274++;_startTrim276++;_startTrim278++;_startTrim280++;_startTrim282++;_startTrim284++;_startTrim286++;_startTrim288++;_startTrim290++;_startTrim292++;_startTrim294++;_startTrim296++;_startTrim298++;_startTrim300++;_startTrim302++;_startTrim304++;_startTrim306++;_startTrim308++;_startTrim310++;_startTrim312++;_startTrim314++;_startTrim316++;_startTrim318++;_startTrim320++;_startTrim322++;_startTrim324++;_startTrim326++;_startTrim328++;_startTrim330++;_startTrim332++;_startTrim334++;_startTrim336++;_startTrim338++;_startTrim340++;_startTrim342++;_startTrim344++;_startTrim346++;_startTrim348++;_startTrim350++;_startTrim352++;_startTrim354++;_startTrim356++;_startTrim358++;_startTrim360++;_startTrim362++;_startTrim364++;_startTrim366++;_startTrim368++;_startTrim370++;_startTrim372++;_startTrim374++;_startTrim376++;_startTrim378++;_startHold380++;_startHold382++;_startHold384++;_startHold386++;_startHold388++;_startHold390++;_startHold392++;_startHold394++;_startHold396++;_startHold398++;_startHold400++;_startHold402++;_startHold404++;_startHold406++;_startHold408++; /* 0.10.260 resume refill 15s->12s; 0.10.262 12s->10s; 0.10.264 10s->9s; 0.10.266 9s->8s */
-      const r241=await raceFill241(expected-queue.length,
-        Object.assign({},opts,{deadlineMs:startHold408(2,0)}),
-        (()=>{const s182=new Set(); /* 0.10.182 no map table */
-          for(const i182 of queue)s182.add(Q[i182].id);
-          return s182;})()).catch(()=>({ids:[]}));
-      ids=r241.ids||[];}
-    if(!alive140())return;
-    streamAppend140(ids,false);
-    if(queue.length<expected){
-      const recentQsFb=recentStreetQs(60);
-      const fbExclude=excludeSet182(idsOfQueue182(queue));
-      /* 0.10.182 four sources straight into the Set */
-      if(m==="country"){
-        const cand=[]; /* 0.10.163 one pass, was map+filter over the whole pool */
-        const _gate164=genGate155(); /* 0.10.164 */
-        for(let i163=0;i163<Q.length;i163++){
-          const q163=Q[i163];
-          if(qGen155(q163,_gate164)&&qCode(q163)===lastCountryCode
-            &&freshStreet(q163)&&!nearRecentStreet(q163,recentQsFb)
-            &&!fbExclude.has(q163.id))cand.push(i163);}
-        streamAppend140(idsOfQueue182(dedupeQueueNear(shuffle(cand),
-          expected-queue.length,Object.assign(gateFor170(m,{}),
-            {existing:queueQs182()}))
-          ),false);} /* 0.10.185 ids below; 0.10.170 */
-      else{const _fill163=[]; /* 0.10.163 one pass stop-at-need, was filter+slice+map */
-        for(const i163 of pickBalanced(30,Math.random,fbExclude,null,null,
-          Object.assign(gateFor170(m,{}),
-            {existing:queueQs182()}))){ /* 0.10.170; 0.10.182 */
-          if(_fill163.length>=expected-queue.length)break;
-          if(freshStreet(Q[i163])
-            &&!nearRecentStreet(Q[i163],recentQsFb))
-            _fill163.push(Q[i163].id);}
-        streamAppend140(_fill163,false);}}
+    for(let wave412=0;wave412<8&&queue.length<expected&&alive140();wave412++){
+      _streamRelax412=wave412;
+      const opts=Object.assign({},baseOpts412);
+      opts.gate170={tiers:wave412===0?gateFor170(m,{}).tiers
+          :(wave412===1?[5,2,1,0.25]:[2,1,0.25,0]),
+        existing:queueQs182()};
+      opts.onQuestion=q=>{if(alive140())streamAppend140([q.id],wave412===0);};
+      opts.deadlineMs=12000; /* 0.10.419 refill wave 20s->12s, cache fill between waves sooner */
+      let ids=[];
+      if(mlyToken()&&typeof fetch==="function"&&!tokenAuthBlocked){
+        const ex412=new Set();for(const i412 of queue)if(Q[i412])ex412.add(Q[i412].id);
+        const r412=await raceFill241(expected-queue.length,opts,ex412)
+          .catch(()=>({ids:[],auth:false,rate:false}));
+        ids=r412.ids||[];
+        if(!alive140())break;
+        streamAppend140(ids,false);
+        dlog("topup412 wave "+wave412+" queue "+queue.length+"/"+expected);
+        if(r412.auth||r412.rate){ /* 0.10.414 rate = 5min cooldown: stop waving into 429s; cache fill below still runs */
+          if(queue.length<expected){
+            const predA414=m==="country"?(q=>qCode(q)===lastCountryCode):null;
+            const beforeA414=queue.length,tmpA414=queue.slice();
+            cacheFill412(tmpA414,expected,predA414);
+            if(tmpA414.length>beforeA414)
+              streamAppend140(idsOfQueue182(tmpA414.slice(beforeA414)),false);}
+          break;}}
+      if(queue.length<expected){
+        const pred412=m==="country"
+          ?(q=>qCode(q)===lastCountryCode):null;
+        const before412=queue.length;
+        const tmp412=queue.slice();
+        cacheFill412(tmp412,expected,pred412);
+        if(tmp412.length>before412)
+          streamAppend140(idsOfQueue182(tmp412.slice(before412)),false);}
+      if(queue.length>=expected)break;
+      if(!mlyToken()||tokenAuthBlocked)break;}
+    if(!alive140()){_streamRelax412=0;return;} /* 0.10.414 relax stays up through settlement appends below */
     streamPending=false;drawMsg="";
-    if(queue.length<expected){
-      const msg="现抽没抽满，本局 "+queue.length+" 题，同作者/同序列/太近的题已隔开，不拿它们凑数。"; /* 0.10.170 */
-      if(submitted||streamWaiting)notice(msg);
-      else streamShortNotice140=msg;}
     dlog("stream refill done "+m+" queue "+queue.length+"/"+expected);
     emitPrefetch();emitState();saveSession(submitted?idx+1:idx);
     if(streamWaiting){streamWaiting=false;
@@ -13006,7 +13334,13 @@ function streamRefill140(){
       else showFinal();}
     else if(submitted){const sb140=$("submit");
       if(sb140)sb140.textContent=nextLabel();emitState();}
-    kickStandby251();})().catch(()=>{});}
+    _streamRelax412=0;kickStandby251();})().catch(()=>{ /* 0.10.414 a thrown refill must not strand streamWaiting forever */
+      _streamRelax412=0;
+      if(alive140()){streamPending=false;
+        if(streamWaiting){streamWaiting=false;
+          if(idx+1<queue.length){idx++;startQuestion();}
+          else showFinal();}
+        emitState();}});}
 /* ---------- modes ---------- */
 function startMode(m,opts){
   wakeLoop201(); /* 0.10.201 entering a game never waits out an idle sleep */
@@ -13016,6 +13350,15 @@ function startMode(m,opts){
   if(m==="daily"){const sv=readSession();
     if(sv&&sv.mode==="daily"&&sv.finalPending&&!sv.pendingJudge){
       resumeSession(sv);return;}}
+  /* 0.10.421 daily lock by date only, enforced in JS itself: the
+     native home card guard reads meta, which is null on the first
+     cold open after an update, so tapping daily before meta landed
+     replayed a finished day. Stats persist across versions
+     (tg_stats02, keyed by date); refuse here regardless of meta. */
+  if(m==="daily"){const _ds421=stats(),_dt421=todayStr();
+    if(_ds421.daily&&_ds421.daily[_dt421]){
+      notice("今天已经打过了，明天换新题。");emitMeta();
+      if(NATIVE&&!MAPMODE)bridge({type:"practiceExit"});return;}}
   /* 0.10.77 unknown mode replayed the previous queue under a bogus
      mode; a fractional practice index made cur() undefined */
   if(!mode185(m))return; /* 0.10.185 */
@@ -13117,8 +13460,7 @@ function startMode(m,opts){
     if(m==="country"){lastCountryCode=liveOpts.forceCode;
       try{localStorage.setItem("tg_country_practice",lastCountryCode);}catch(e){}}}
   else if(m==="daily"){sessionDate=todayStr();queue=dailyQueue(sessionDate,5);}
-  else if(m==="classic"||m==="blink"){queue=pickBalanced(5,Math.random,new Set(standbyIds()),null,null,{tiers:GATE_CLASSIC170}); /* 0.10.94 cache fallback only; 0.10.132 standby leaves only via the pipeline; 0.10.170 */
-    if(queue.length<5)notice("本局 "+queue.length+" 题，同作者/同序列/太近的题已隔开，不拿它们凑数。");}
+  else if(m==="classic"||m==="blink"){queue=pickBalanced(5,Math.random,new Set(standbyIds()),null,null,{tiers:GATE_DIRECTED170}); /* 0.10.412 directed tiers fill to 5 */ /* 0.10.94 cache fallback only; 0.10.132 standby leaves only via the pipeline; 0.10.170 */}
   else if(m==="country"){
     const code=up187(String(opts.country||lastCountryCode||"")) /* 0.10.187 */;
     lastCountryCode=code;
@@ -13139,8 +13481,7 @@ function startMode(m,opts){
     if(freshC.length>=wantC)candC=freshC; /* 0.10.91 hard-avoid recent streets when the country pool allows, not just sort last */
     queue=dedupeQueueNear(
       recentLast161(shuffle(candC),i161=>recentSet.has(Q[i161].id)),
-      wantC,{tiers:GATE_DIRECTED170}); /* 0.10.170 */
-    if(queue.length<wantC)notice("本局 "+queue.length+" 题，同作者/同序列/太近的题已隔开，不拿它们凑数。");}
+      wantC,{tiers:GATE_DIRECTED170}); /* 0.10.170 */}
   else if(m==="streak"){queue=pickBalanced(30,Math.random,new Set(standbyIds()),null,q=>streakPoolOk(q,streakVariant),gateFor170("streak",{variant:streakVariant})); /* 0.10.132; 0.10.170 */ /* 0.10.71; 0.10.104 cache queue capped, near-tail extension refills in batches */
     /* 0.10.89 whole-pool draw could open with the street just
        played in another mode; recent streets go to the tail */
@@ -13149,8 +13490,7 @@ function startMode(m,opts){
     for(const i161 of queue)
       (nearRecentStreet(Q[i161],rqs)?_tail161:_front161).push(i161);
     if(_front161.length>=5)queue=tailConcat186(_front161,0,_tail161);} /* 0.10.186 */
-  else if(m==="sprint"){queue=pickBalanced(SPRINT_MAX_Q,Math.random,new Set(standbyIds()),null,null,{tiers:GATE_CLASSIC170}); /* 0.10.71; 0.10.132; 0.10.170 */
-    if(queue.length<SPRINT_MAX_Q)notice("本局 "+queue.length+" 题，同作者/同序列/太近的题已隔开，不拿它们凑数。");}
+  else if(m==="sprint"){queue=pickBalanced(SPRINT_MAX_Q,Math.random,new Set(standbyIds()),null,null,{tiers:GATE_CLASSIC170}); /* 0.10.71; 0.10.132; 0.10.170 */}
   else if(m==="collection"){
     if(Array.isArray(opts.qids)){ /* 0.10.85 province/city game by qid list */
       lastPlaceQids=head188(placePlayableIds(opts.qids),40); /* 0.10.188; 0.10.86 */
@@ -13158,17 +13498,14 @@ function startMode(m,opts){
       queue=dedupeQueueNear(
         idsToIdx185(recentLast161(shuffle(lastPlaceQids.slice()),
           id161=>recentSetP.has(id161))),10, /* 0.10.185 was reduce; 0.10.161 partition, was sort */
-        {tiers:GATE_PLACE170}); /* 0.10.170; 0.10.182 one pass */
-      if(queue.length<10)notice("本局 "+queue.length+" 题，同作者/同序列/太近的题已隔开，不拿它们凑数。");} /* 0.10.96 fresh-only place queue */
+        {tiers:GATE_PLACE170}); /* 0.10.170; 0.10.182 one pass */} /* 0.10.96 fresh-only place queue */
     else if(collectionId.startsWith("topic:")){ /* 0.10.71 preset topic: real scene labels only */
       const scene=collectionId.slice(6);
       /* 0.10.96 topic was the leak: a scene filter draw, not picked
          images, yet met streets came back through it with a token */
       queue=pickBalanced(10,Math.random,null,null,
         q=>q.scene_type===scene&&(!mlyToken()||freshStreet(q)),
-        {tiers:GATE_CLASSIC170}); /* 0.10.170 */
-      if(queue.length<10)
-        notice("本局 "+queue.length+" 题，同作者/同序列/太近的题已隔开，不拿它们凑数。");}
+        {tiers:GATE_CLASSIC170}); /* 0.10.170 */}
     else{const c=findBy184(collections(),"id",collectionId); /* 0.10.185 */
       const byId=qById();
       const recentSetC=new Set(recentIds()); /* 0.10.89 */
@@ -13187,10 +13524,14 @@ function startMode(m,opts){
         {tiers:GATE_DIRECTED170}); /* 0.10.170; 0.10.182 */
       /* 0.10.100 unavailable / same-street neighbours skipped
          silently (topic/place already said so) */
-      if(c&&queue.length<Math.min(10,c.qids.length))
-        notice("本局 "+queue.length+" 题，失效题已跳过，同作者/同序列/太近的题已隔开，不拿它们凑数。");}} /* unavailable qids skipped, never crash */
+      }} /* 0.10.412 narration removed; unavailable qids skipped, never crash */
   else if(m==="random")queue=pickBalanced(1,Math.random,new Set(standbyIds()),null,null,{tiers:GATE_CLASSIC170}); /* 0.10.132; 0.10.170 */
   else if(m==="practice")queue=[opts.q];
+  if(!liveNeed&&(m==="classic"||m==="blink"))cacheFill412(queue,5,null); /* 0.10.412 */
+  if(!liveNeed&&m==="daily")cacheFill412(queue,5,null); /* 0.10.414 daily fills to 5 from cache too */
+  if(!liveNeed&&m==="country")cacheFill412(queue,opts.n>0?opts.n:5,
+    q=>qCode(q)===lastCountryCode); /* 0.10.412 */
+  if(!liveNeed&&m==="sprint")cacheFill412(queue,SPRINT_MAX_Q,null); /* 0.10.412 */
   if(liveNeed){
     liveOpts.gate170=gateFor170(m,opts); /* 0.10.170 */
     streamPending=false;streamWaiting=false;streamExpected=0;streamShortNotice140=""; /* 0.10.139 */
@@ -13244,8 +13585,10 @@ function startMode(m,opts){
       $("panoMsgText").textContent=drawMsg;if(NATIVE)_domSkip204++;else $("credit").innerHTML=""; /* 0.10.204 */
       emitState();emitMeta();}
     dlog("live draw start "+m+" need "+liveNeed+(started139?" (streaming)":""));
+    let _drawShown419=standbyTaken.length; /* 0.10.419 monotonic progress: top-up waves report per-wave counts, the card must never jump back to 0 */
     liveOpts.onProgress=(got,need)=>{if(started139)return; /* 0.10.139 in game: no loading-card writes */
-      drawMsg="正在全球现抽街景… "+(standbyTaken.length+got)+"/"+liveNeed;
+      _drawShown419=Math.max(_drawShown419,standbyTaken.length+got);
+      drawMsg="正在全球现抽街景… "+Math.min(_drawShown419,liveNeed)+"/"+liveNeed;
       $("panoMsgText").textContent=drawMsg;emitState();};
     const genBefore135=liveDrawGen,drawGenRef135={gen:null},gid139=gameInstanceId; /* 0.10.139 stream append must land in its own game instance */
     liveOpts.onQuestion=q=>{ /* 0.10.140 each live-drawn question joins at once */
@@ -13263,15 +13606,38 @@ function startMode(m,opts){
       const _ex182=new Set(); /* 0.10.182 no concat */
       for(const q182 of standbyTaken)_ex182.add(q182.id);
       liveOpts.onDrawGen241=g241=>{drawGenRef135.gen=g241;};
-      const r135=await raceFill241(deficit135,
+      let r135=await raceFill241(deficit135,
         liveOpts,_ex182);
-      for(const id182 of (r135.ids||[]))ids135.push(id182);
-      return{ids:ids135,auth:r135.auth,rate:r135.rate};})();
+      for(const id182 of (r135.ids||[]))if(!ids135.includes(id182))ids135.push(id182);
+      /* 0.10.412 keep drawing waves until the target is full */
+      let relax414=0;
+      for(let wave412=1;wave412<7&&ids135.length<deficit135
+          &&!r135.auth&&!r135.rate /* 0.10.414 rate stops waves */
+          &&inGame&&mode===m&&gameInstanceId===gid139 /* 0.10.414 left/restarted: waves must not revive and kill the new game draw */
+          &&Date.now()>=tokenBackoffUntil;wave412++){
+        relax414=wave412;_streamRelax412=wave412;
+        const ex412=new Set(_ex182);for(const id412 of ids135)ex412.add(id412);
+        const exist414=((liveOpts.gate170&&liveOpts.gate170.existing)||[]).slice();
+        for(const id412 of ids135){const qi414=qIndex145(id412);
+          if(qi414>=0)exist414.push(Q[qi414]);} /* 0.10.414 gate vs earlier waves too, not standby only */
+        const base419=ids135.length; /* 0.10.419 wave progress offset: already-drawn questions are kept, only the deficit is drawn */
+        const opts412=Object.assign({},liveOpts,{deadlineMs:12000, /* 0.10.419 top-up wave 20s->12s: cache fill between waves comes sooner, deficit is small */
+          onProgress:got419=>{if(liveOpts.onProgress)liveOpts.onProgress(base419+got419,deficit135);},
+          gate170:{tiers:wave412===1?[5,2,1,0.25]:[2,1,0.25,0],
+            existing:exist414}});
+        if(liveOpts.onProgress)liveOpts.onProgress(ids135.length,deficit135);
+        r135=await raceFill241(deficit135-ids135.length,opts412,ex412)
+          .catch(()=>({ids:[],auth:false,rate:false}));
+        for(const id182 of (r135.ids||[]))if(!ids135.includes(id182))ids135.push(id182);
+        dlog("topup412 start wave "+wave412+" ids "+ids135.length+"/"+deficit135);}
+      return{ids:ids135,auth:r135.auth,rate:r135.rate,relax414};})();
     const gen=liveDrawGen,drawToken=mlyToken();
     drawP.catch(()=>({ids:[],auth:false,rate:false})).then(r=>{ /* 0.10.129 a thrown draw hung the loading card; empty result takes the cache fallback */
       if((drawGenRef135.gen!=null?drawGenRef135.gen:gen)!==liveDrawGen||!inGame||mode!==m||gameInstanceId!==gid139){
         if(!started139)returnStandby(standbyTaken); /* 0.10.139 served standby never goes back */
-        streamPending=false;streamWaiting=false;return;} /* 0.10.135 */ /* left/restarted mid-draw: late questions only land in cache; 0.10.132 unplayed standby goes back, it was consumed but never served */
+        /* 0.10.414 only own game stream state may be cleared here */
+        if(gameInstanceId===gid139){streamPending=false;streamWaiting=false;}
+        _streamRelax412=0;return;} /* 0.10.135 */ /* left/restarted mid-draw: late questions only land in cache; 0.10.132 unplayed standby goes back, it was consumed but never served */
       if(mlyToken()!==drawToken&&!started139){returnStandby(standbyTaken);startMode(m,opts);return;} /* 0.10.94 token saved/cleared mid-draw: redraw under the new source instead of mixing; 0.10.132 standby back first so the redraw can re-take it; 0.10.139 an entered stream game is never restarted under the player */
       const liveIds=[],_liveSeen182=new Set();
       /* 0.10.182 one-pass dedupe, was map+concat+Set spread;
@@ -13284,7 +13650,7 @@ function startMode(m,opts){
           _liveSeen182.add(id182);liveIds.push(id182);}
       if(!started139&&liveOpts.gate170){ /* 0.10.241 cross-source three gates: materialize x live draw each gated vs standby only, same author/sequence/too-close across sources leaked into non-stream queues */
         const _ctx241=gateCtx173(standbyTaken);
-        const _tier241=liveOpts.gate170.tiers[
+        const _tier241=(r.relax414>=2)?0.25:liveOpts.gate170.tiers[ /* 0.10.414 relaxed-wave arrivals are not re-filtered at the strict tier */
           liveOpts.gate170.tiers.length-1];
         let _w241=standbyTaken.length;
         for(let _i241=_w241;_i241<liveIds.length;_i241++){
@@ -13357,15 +13723,23 @@ function startMode(m,opts){
             {existing:liveQs}))){ /* 0.10.182 stop at need */
           if(q.length>=liveTotal)break;
           if(freshFb(i182))q.push(i182);}} /* 0.10.170 */
+      if(q.length<liveTotal&&m!=="streak"){ /* 0.10.412 cache top-up to full target */
+        const pred412=m==="country"?(x=>qCode(x)===liveOpts.forceCode):null;
+        cacheFill412(q,liveTotal,pred412);
+        if(m==="daily")try{const frozen414=frozen145(); /* 0.10.414 freeze the final queue, cache-filled rounds included */
+          frozen414[sessionDate+"|official"]=idsOfQueue182(q);
+          saveFrozen145(frozen414);}catch(e){}}
       if(started139){ /* 0.10.139 append arrived rounds behind play */
+        _streamRelax412=r.relax414||0; /* 0.10.414 settle at the wave relax level */
         streamAppend140(idsOfQueue182(q),false);
-        /* 0.10.140 settle pass may fill same-country spares */
-        streamPending=false;drawMsg="";
-        if(queue.length<liveTotal){
-          const msg140="现抽没抽满，本局 "+queue.length+" 题，同作者/同序列/太近的题已隔开，不拿它们凑数。"; /* 0.10.170 */
-          if(submitted||streamWaiting)notice(msg140);
-          else streamShortNotice140=msg140;} /* 0.10.140 never pop over a live question */
+        _streamRelax412=0;
+        drawMsg="";
         dlog("stream filled "+m+" queue "+queue.length+"/"+liveTotal);
+        if(queue.length<liveTotal){ /* 0.10.412 not full yet: keep topping up behind play, no popup */
+          streamExpected=liveTotal;streamPending=true;
+          emitPrefetch();emitState();saveSession(submitted?idx+1:idx);
+          streamRefill140();return;}
+        streamPending=false;
         emitPrefetch();emitState();saveSession(submitted?idx+1:idx);
         if(streamWaiting){streamWaiting=false;
           if(idx+1<queue.length){idx++;startQuestion();}
@@ -13380,11 +13754,8 @@ function startMode(m,opts){
         notice("现抽没抽到题，缓存里也没有可抽的题，检查网络和令牌再试。");
         if(NATIVE&&!MAPMODE)bridge({type:"practiceExit"});
         return;}
-      if(queue.length<liveTotal)
-        notice("现抽没抽满，本局 "+queue.length+" 题，同作者/同序列/太近的题已隔开，不拿它们凑数。"); /* 0.10.170 */
-      /* 0.10.131 full queue = no popup whatever the source mix
-         (standby/live/cache); only a short/empty game is a true
-         downgrade worth interrupting for */
+      /* 0.10.412 no short-game narration popup; top-up waves and
+         cache fill above already worked to reach the full target */
       dlog("live draw done "+m+" live "+liveIds.length+"/"+liveNeed
         +" queue "+queue.length);
       startQuestion();kickStandby251();}); /* 0.10.131 refill behind play */
@@ -13400,7 +13771,13 @@ function startMode(m,opts){
     for(const i184 of queue)
       if(!nearRecentStreet(Q[i184],rqs94)&&freshStreet(Q[i184]))
         queue[w184++]=i184;
-    queue.length=w184;} /* 0.10.96 */
+    queue.length=w184;
+    /* 0.10.414 the fresh filter just removed rounds cacheFill had
+       added under auth-block; top back up to target */
+    const target414=m==="sprint"?SPRINT_MAX_Q:(m==="country"?(opts.n>0?opts.n:5):5);
+    if(m!=="streak"&&m!=="random"&&m!=="practice"&&m!=="collection")
+      cacheFill412(queue,target414,
+        m==="country"?(q=>qCode(q)===lastCountryCode):null);} /* 0.10.96 */
   /* 0.10.54 a filter leaving no playable question (anchor-only
      countries without a token, daily mirror pool filtered out)
      must not enter an empty game: cur() is undefined and the
@@ -13723,7 +14100,7 @@ function renderHome(){
     bar.onclick=()=>resumeSession(sess);
   }else bar.style.display="none";
 }
-function leaveGame(){clearLeaveRefit279(); /* 0.10.279 reveal refit timer+parked payload go with the game */clearTapMove231();clearLoadStages(); /* 0.10.271 stage timers go with the game */streamPending=false; /* 0.10.231 */streamWaiting=false;streamExpected=0;streamShortNotice140="";inGame=false; /* 0.10.139 */clearTimeout(blinkTimer);blinkTimer=null;blinkDeadline=null;blinkRemaining=null;blinkArmed=false;adjGen++;liveDrawGen++;liveDrawing=false;wakeYield229();wakeStandby230();wakeSlot235();wakeDraw235();drawMsg=""; /* 0.10.235 */abortPanoLoad();} /* 0.10.230 */ /* 0.10.229 leaving frees a yielding background draw now */ /* 0.10.94 leaving cancels a live draw in flight */ /* 0.10.23; 0.10.42 leaving stops the unfinished pano download */
+function leaveGame(){_refreshing413=false;_refillGen414++; /* 0.10.414 */ clearLeaveRefit279(); /* 0.10.279 reveal refit timer+parked payload go with the game */clearTapMove231();clearLoadStages(); /* 0.10.271 stage timers go with the game */streamPending=false; /* 0.10.231 */streamWaiting=false;streamExpected=0;streamShortNotice140="";inGame=false; /* 0.10.139 */clearTimeout(blinkTimer);blinkTimer=null;blinkDeadline=null;blinkRemaining=null;blinkArmed=false;adjGen++;liveDrawGen++;liveDrawing=false;wakeYield229();wakeStandby230();wakeSlot235();wakeDraw235();drawMsg=""; /* 0.10.235 */abortPanoLoad();} /* 0.10.230 */ /* 0.10.229 leaving frees a yielding background draw now */ /* 0.10.94 leaving cancels a live draw in flight */ /* 0.10.23; 0.10.42 leaving stops the unfinished pano download */
 function showHome(){
   wakeLoop201(); /* 0.10.201 */
   leaveGame();drainJudgeRetry221();scheduleDayFlip(); /* 0.10.296 trim-cleared midnight flip re-arms at home */ /* 0.10.295 trim-parked quiet re-judge drains at home */flushIndexSave141();flushPoolSave142();flushLog143();flushCache144();kickResume261(); /* 0.10.142 */ /* 0.10.131 idle time refills standby; 0.10.141 index lands at home */
@@ -13902,16 +14279,16 @@ function showCredits(){
 }
 function showAbout(){
   showOverlay(`<div class="about"><h1>关于</h1>
-  <div class="hero"><img src="icon.png" alt=""><div><div class="nm">TuxunGuess</div><div class="ver">版本 ${VERSION} · 特供版</div>
+  <div class="hero"><img src="icon.png" alt=""><div><div class="nm">TuxunGuess</div><div class="ver">版本 ${VERSION}</div>
   <div class="ver">填令牌抽官方图库完整街景</div></div></div>
   <h2>关于</h2><div class="group">
-    <div class="row" data-d="d-src"><div><div class="tt">查看原始码</div><div class="st">特供版，暂未公开</div></div><span class="ar">›</span></div>
+    <div class="row" data-d="d-src"><div><div class="tt">查看原始码</div><div class="st">暂未公开</div></div><span class="ar">›</span></div>
     <div class="detail" id="d-src">这个版本只在本机交付，没有公开仓库，所以暂时没有原始码链接。</div>
     <div class="row" data-d="d-lic"><div><div class="tt">开放原始码许可</div><div class="st">图片 CC BY-SA 4.0 · 地图各源署名随地图显示</div></div><span class="ar">›</span></div>
     <div class="detail" id="d-lic">街景全景来自 Mapillary 贡献者，CC BY-SA 4.0 使用与再分发；逐题署名见下方「图片署名」，官方图库现抽题在局内详情署名。猜点地图默认 Esri 街道，可切换 OSM、OpenFreeMap、TomTom、MapTiler、Mapbox 或自定义源，署名随当前地图显示。连胜与只猜国家的国家判定用 Nominatim 反查；判定服务连不上时这题先不算对错，可重试判定，不按距离冒充国家判定。</div>
     <div class="row" data-d="d-cred"><div><div class="tt">图片署名</div><div class="st">街景作者列表（CC BY-SA）</div></div><span class="ar">›</span></div>
     <div class="detail" id="d-cred">${creditsHtml()}</div>
-    <div class="row" data-d="d-upd"><div><div class="tt">取得更新</div><div class="st">特供版暂无在线更新</div></div><span class="ar">›</span></div>
+    <div class="row" data-d="d-upd"><div><div class="tt">取得更新</div><div class="st">暂无在线更新</div></div><span class="ar">›</span></div>
     <div class="detail" id="d-upd">新版会直接以安装包形式交付，覆盖安装即可，进度保留。</div>
   </div>
   <h2>侦错</h2><div class="group">
@@ -14221,9 +14598,15 @@ const GOOGLE_BOXES=[[25,50,-125,-66],[50,60,-125,-65],[14,33,-118,-86],
    scales the area weight; low boxes keep a non-zero share so
    global coverage stays, still box-uniform pure random inside,
    never city anchors. */
-const GOOGLE_BOX_DENSITY=[1,.35,.7,.5,.8,.5,.45,1.6,.9,.8,1.2,1,
-.4,.35,.35,.5,1.8,1.6,1.2,.8,.9,.7,.25,.7,.7,1,.3,.9,.18,.15,
-.55,.2,1,.8,1,.8,.8,1,.15,1,1,.4];
+/* 0.10.421 region rebalance (user: Europe too frequent, other
+   regions slightly more, but keep natural fluctuation -- no quota
+   or strict equal shares): Europe boxes (idx 7,8,9,10,37) density
+   x0.65, every other box x1.12. Base-weight Europe share drops
+   ~17.8% -> ~11.2%; box-uniform random + learned yield multiplier
+   still make each game vary. */
+const GOOGLE_BOX_DENSITY=[1.12,0.39,0.78,0.56,0.9,0.56,0.5,1.04,0.59,0.52,0.78,1.12,
+0.45,0.39,0.39,0.56,2.02,1.79,1.34,0.9,1.01,0.78,0.28,0.78,0.78,1.12,0.34,1.01,0.2,0.17,
+0.62,0.22,1.12,0.9,1.12,0.9,0.9,0.65,0.17,1.12,1.12,0.45];
 function boxLearn(){return cache144("tg_box_learn");} /* 0.10.134 per-box yield learning: counts only, never coords; 0.10.144 memory truth */
 function boxLearnMult(i,learn179){ /* 0.10.179 optional table: was one cache144+localStorage read per box per try */
   const e=(learn179||boxLearn())[i];
@@ -14404,7 +14787,7 @@ async function geocodeCountryFetch(lat,lon,cell,stale,high,tag){
     return geo;
   }catch(e){if(!(e&&e._spec221)&&!(stale&&stale()))geoFailSet(cell); /* 0.10.93 stale drop never poisons the cell for the new token */ /* 0.10.221 speculative abort neither */
     return null;}}
-let _slotActive=0;const SLOT_CAP=12; /* 0.10.97 one concurrency gate for live draw + directed top-up; 0.10.166 cap 8->12, only the foreground draw ramps into the headroom (adaptive, below) */
+let _slotActive=0;const SLOT_CAP=16; /* 0.10.411 draw slots 12->16: foreground draw starts at 12 (was 8 ramping), background standby widens to 12, so first questions land sooner on a healthy network; failure halving/backoff unchanged */ /* 0.10.97 one concurrency gate for live draw + directed top-up; 0.10.166 cap 8->12, only the foreground draw ramps into the headroom (adaptive, below) */
 const _streetLocks166=[]; /* 0.10.166 same-street reservations: preselected candidates held by one slot so parallel slots never geocode the same street twice; released in finally, pool-near gate takes over after pooling */
 async function sampleRandomSlot(token,funnel,forceCode,opts){
   opts=opts||{};
@@ -14574,6 +14957,18 @@ async function sampleRandomSlotInner(token,funnel,forceCode,opts){ /* 0.10.94 op
       prov[provLen396++]={im:im,g:g,author:author,id:id,
         capDate:new Date(cap180)};} /* 0.10.180 Date only for survivors; 0.10.402 slotOnce402 */
     funnel.preSel=(funnel.preSel||0)+provLen396; /* 0.10.134; 0.10.396 slotOnce396 */
+    /* 0.10.419 cheap-label first: candidates whose country is known
+       offline/from cache go before ones needing the serial 1.1s
+       Nominatim queue, so a slot lands without burning a serial
+       slot when a free label exists in the same batch. Quality
+       order kept inside each group; gates unchanged. */
+    if(provLen396>1){const cheap419=[],dear419=[];
+      for(let pi419=0;pi419<provLen396;pi419++){const c419=prov[pi419];
+        (offlineGeo(c419.g[1],c419.g[0])||geoCacheHit(c419.g[1],c419.g[0])
+          ?cheap419:dear419).push(c419);}
+      if(cheap419.length&&dear419.length){
+        let wi419=0;for(const c419 of cheap419)prov[wi419++]=c419;
+        for(const c419 of dear419)prov[wi419++]=c419;}}
     if(!provLen396){boxLearnRecord(ptBox390,0);continue;} /* empty point: redraw */
     let lastGeo=null,slotAdded=0;_slotOnce398++; /* 0.10.398 slotOnce398 landing twin: the prov landing built an iterator per try; manual advance on provLen396, landing verdicts unchanged */
     try{ /* 0.10.166 street locks released on every exit below */
@@ -14788,8 +15183,8 @@ async function drawLiveQuestions(need,opts){
         &&distinctTarget>1&&dist396===distinctTarget-1
         &&distinctRelax247(collLen396,need,dist396,
         distinctTarget,
-        collLen396>=need+4
-          ||Date.now()>=deadline-deadlineMs/2,
+        collLen396>=need+2 /* 0.10.419 surplus relax +4->+2 */
+          ||Date.now()>=deadline-deadlineMs*2/3, /* 0.10.419 one-country-short relax at 1/3 of deadline, was 1/2 */
         !!bg394,!!force394)){_startOnce398++; /* 0.10.398 startOnce398 relax twin: drawFull asked Date.now() per call even when the relax could never fire; preconditions first, surplus before the clock, relax verdict unchanged */
       if(!_relaxCounted247){_relaxCounted247=true;
         _distinctRelax247++;}
@@ -14815,7 +15210,7 @@ async function drawLiveQuestions(need,opts){
        first qualified question queues, full stops launching. */
     const cap166=wideCap246(!!bg394,!!wide394,!!force394,need); /* 0.10.246 out-of-game background widen 4->8 */
     if(cap166>4&&bg394)_wideCap246++; /* 0.10.246 */
-    const start166=Math.min(cap166,8);
+    const start166=Math.min(cap166,12); /* 0.10.411 start at 12 slots instead of 8-then-ramp */
     const maxSlots=cap166*(bg394?16:4); /* 0.10.131 pipeline has idle time, more redraws */
     let launched=0,active=0,target166=start166;
     let okStreak166=0,failStreak166=0,backoffUntil166=0,wake166=null;
@@ -14878,9 +15273,9 @@ async function drawLiveQuestions(need,opts){
           if(++okStreak166>=2){okStreak166=0;
             target166=Math.min(cap166,target166+2);}}
         else if(rFail396&&!rAuth396&&!rRate396){okStreak166=0; /* 0.10.396 startOnce396 */
-          target166=Math.max(2,Math.floor(target166/2));
+          target166=Math.max(bg394?2:6,Math.floor(target166/2)); /* 0.10.419 foreground halving floor 2->6: a few slot timeouts must not collapse width to 2 */
           backoffUntil166=Date.now()
-            +pow2cap195(250,failStreak166,2000); /* 0.10.195 */
+            +pow2cap195(120,failStreak166,1200); /* 0.10.411 failure backoff 250ms->120ms start, cap 2s->1.2s: recover sooner after a blip, still halves width */ /* 0.10.195 */
           failStreak166++;funnel.concBackoff166++;}
         funnel.concTarget166=target166;
         if(closed&&mlyToken()===token&&(rAuth396||rRate396)){
@@ -15816,7 +16211,7 @@ async function raceFill241(need241,opts241,exclude241){
     const sparesLen396=_spares241.length,codesLen396=_codes241.size;_startOnce396++; /* 0.10.396 startOnce396 race twin: spares length probed three times and codes size twice per arrival; once each, early verdict unchanged */
     const relax247=distinctRelax247(
       filled241+sparesLen396,need241,codesLen396,
-      _dTarget241,sparesLen396>=3,false,
+      _dTarget241,sparesLen396>=2,false, /* 0.10.419 spares relax 3->2 */
       !!force396); /* 0.10.247 spares fill the tail, one country short no longer rides both sides to the end */
     if(raceEarly243(filled241,need241,codesLen396,_dTarget241,
         sparesLen396,MAPMODE)||relax247){
@@ -16049,14 +16444,14 @@ function refillStandby(chain){_standbyPark230=false; /* 0.10.230 a running refil
        idle work: a 60-question/120s batch mid-game fought the next
        question's prefetch for bandwidth; standby refill behind
        play is unchanged */
-    standbyDrawing=true;emitMeta();
+    standbyDrawing=true;emitMeta();emitPrefetch(); /* 0.10.420 clamp image prefetch while drawing */
     const before138=indexLen387; /* 0.10.387 bgOnce387 */
     dlog("index harvest batch, index "+before138);
     const tok239=tok387;const trimGen299a=_bgTrimGen299; /* 0.10.387 bgOnce387 */ /* 0.10.299 */ /* 0.10.239 per-landing index joins, token-guarded */
     _bgDeadline261++;_bgFast263++;_bgCut265++;_bgTrim267++;_bgTrim269++;_bgTrim271++;_bgTrim273++;_bgTrim275++;_bgTrim277++;_bgTrim279++;_bgTrim281++;_bgTrim283++;_bgTrim285++;_bgTrim287++;_bgTrim289++;_bgTrim291++;_bgTrim293++;_bgTrim295++;_bgTrim297++;_bgTrim299++;_bgTrim301++;_bgTrim303++;_bgTrim305++;_bgTrim307++;_bgTrim309++;_bgTrim311++;_bgTrim313++;_bgTrim315++;_bgTrim317++;_bgTrim319++;_bgTrim321++;_bgTrim323++;_bgTrim325++;_bgTrim327++;_bgTrim329++;_bgTrim331++;_bgTrim333++;_bgTrim335++;_bgTrim337++;_bgTrim339++;_bgTrim341++;_bgTrim343++;_bgTrim345++;_bgTrim347++;_bgTrim349++;_bgTrim351++;_bgTrim353++;_bgTrim355++;_bgTrim357++;_bgTrim359++;_bgTrim361++;_bgTrim363++;_bgTrim365++;_bgTrim367++;_bgTrim369++;_bgTrim371++;_bgTrim373++;_bgTrim375++;_bgTrim377++;_bgHold379++;_bgHold381++;_bgHold383++;_bgHold385++;_bgHold387++;_bgHold389++;_bgHold391++;_bgHold393++;_bgHold395++;_bgHold397++;_bgHold399++;_bgHold401++;_bgHold403++;_bgHold405++;_bgHold407++;_bgHold409++;drawLiveQuestions(60,{background:true,harvest:true,wide246:!inGame395,deadlineMs:bgHold409(0,0), /* 0.10.263 harvest deadline 90s->75s */ /* 0.10.246 harvest is out-of-game idle work */
       onQuestion:q=>streamHarvest239(q,tok239,trimGen299a)}) /* 0.10.138 */
       .catch(()=>({ids:[],auth:false,rate:false}))
-      .then(r=>{standbyDrawing=false;
+      .then(r=>{standbyDrawing=false;emitPrefetch(); /* 0.10.420 restore prefetch width */
         if(trimGen299a!==_bgTrimGen299){emitMeta();return;} /* 0.10.299 trim-parked batch chains nothing */
         if(mlyToken()===tok239)indexSeedFromPool(); /* 0.10.239 cleared token: no index resurrection */
         pruneOfficialCache(0); /* 0.10.136 harvest bypassed the 600 pool cap in memory; index keeps the rows, Q trims back (referenced/standby kept) */
@@ -16078,7 +16473,7 @@ function refillStandby(chain){_standbyPark230=false; /* 0.10.230 a running refil
           {_bgOnce395++;_harvestRetry249++; /* 0.10.395 bgOnce395 ladder twin: wait<45000 was a dead probe, the empty ladder tops at 0.163s */_emptyRetry256++;_emptyTail261++;_bgFast263++;_bgCut265++;_bgTrim267++;_bgTrim269++;_bgTrim271++;_bgTrim273++;_bgTrim275++;_bgTrim277++;_bgTrim279++;_bgTrim281++;_bgTrim283++;_bgTrim285++;_bgTrim287++;_bgTrim289++;_bgTrim291++;_bgTrim293++;_bgTrim295++;_bgTrim297++;_bgTrim299++;_bgTrim301++;_bgTrim303++;_bgTrim305++;_bgTrim307++;_bgTrim309++;_bgTrim311++;_bgTrim313++;_bgTrim315++;_bgTrim317++;_bgTrim319++;_bgTrim321++;_bgTrim323++;_bgTrim325++;_bgTrim327++;_bgTrim329++;_bgTrim331++;_bgTrim333++;_bgTrim335++;_bgTrim337++;_bgTrim339++;_bgTrim341++;_bgTrim343++;_bgTrim345++;_bgTrim347++;_bgTrim349++;_bgTrim351++;_bgTrim353++;_bgTrim355++;_bgTrim357++;_bgTrim359++;_bgTrim361++;_bgTrim363++;_bgTrim365++;_bgTrim367++;_bgTrim369++;_bgTrim371++;_bgTrim373++;_bgTrim375++;_bgTrim377++;_bgHold379++;_bgHold381++;_bgHold383++;_bgHold385++;_bgHold387++;_bgHold389++;_bgHold391++;_bgHold393++;_bgHold395++;_bgHold397++;_bgHold399++;_bgHold401++;_bgHold403++;_bgHold405++;_bgHold407++;_bgHold409++;}
           kickStandby(wait249);}});
     return;}
-  standbyDrawing=true;emitMeta();
+  standbyDrawing=true;emitMeta();emitPrefetch(); /* 0.10.420 clamp image prefetch while drawing */
   const haveBefore244=have; /* 0.10.244 chain continuation judges real valid rise */
   dlog("standby refill need "+deficit+" have "+have);
   const tok239=tok387;const trimGen299b=_bgTrimGen299; /* 0.10.387 bgOnce387 */ /* 0.10.299 */ /* 0.10.239 per-landing standby joins, token-guarded */
@@ -16086,7 +16481,7 @@ function refillStandby(chain){_standbyPark230=false; /* 0.10.230 a running refil
     onQuestion:q=>streamStandby239(q,tok239,trimGen299b)})
     .catch(()=>({ids:[],auth:false,rate:false}))
     .then(r=>{
-      standbyDrawing=false;
+      standbyDrawing=false;emitPrefetch(); /* 0.10.420 restore prefetch width */
       if(trimGen299b!==_bgTrimGen299){emitMeta();return;} /* 0.10.299 trim-parked batch chains nothing */
       const idsLen385=(r.ids&&r.ids.length)||0;_bgOnce385++; /* 0.10.385 bgOnce385 refill twin: the landing judged r.ids length three times (merge verdict, chain verdict); once, chain/ladder verdicts unchanged */
       if(idsLen385){_standbyEmptyRetries=0;
@@ -16551,6 +16946,7 @@ function moveAlong(dir){
   if(!inGame||!q||submitted||moveBusy)return; /* 0.10.40 bridge move after leaving fired sequence requests for the dead question */
   if(mode==="blink"){moveMsg="眨眼模式不能移动";emitState();return;} /* 0.10.130 before blink guard: locked blink must still explain */
   if(blink)return; /* 0.10.37 toggling blink off must not unlock the blink challenge */
+  if(_refreshing413){moveMsg="街景刷新中…";emitState();return;} /* 0.10.414 move load would abort the refresh HD and stick its flag */
   const phase397=panoPhase;_moveOnce397++; /* 0.10.397 moveOnce397 move twin: panoPhase judged ready then failed in one sync segment; snapshot once, move verdicts unchanged */
   if(phase397!=="ready"){moveMsg=phase397==="failed"?"全景加载失败，不能移动":"全景还没加载好，不能移动";emitState();return;} /* 0.10.37 */
   if(qRules.noMove){moveMsg="规则：禁移动";emitState();return;}
@@ -16584,7 +16980,8 @@ function moveAlong(dir){
         if(submitted||blink||mlyToken()!==token){if(!landed395){moveBusy=false;if(moveMsg==="移动中…")moveMsg="";emitState();}return;} /* 0.10.105 no stuck moving label */ /* 0.10.27 submitted mid-move: reveal image stands; 0.10.37 blink switched on mid-move: landing must not swap the flash image */
         /* 0.10.27 a throwing texImage2D here left moveBusy true forever */
         try{uploadTexture(img);}
-        catch(e){if(preview239||landed395)return; /* 0.10.239 preview texture throw waits for HD, HD throw after preview keeps the preview */
+        catch(e){if(preview239)return false; /* 0.10.414 preview never showed: HD failure must reach fail */
+          if(landed395)return true; /* 0.10.239 HD throw after preview keeps the preview */
           dlog("move texImage2D failed "+e);fail("下一张图没下载下来，留在原地");return;}
         texReady=true;
         if(landed395)return; /* 0.10.239 HD swap only, state booked at preview */
@@ -16620,7 +17017,8 @@ function landFrame(im,base,gen,token,msg,pos){ /* 0.10.91 pos lands only on succ
     if(gen!==adjGen||!inGame)return;
     if(submitted||blink||mlyToken()!==token){if(!landed239){moveBusy=false;if(moveMsg==="移动中…")moveMsg="";emitState();}return;} /* 0.10.105 no stuck moving label */
     try{uploadTexture(img);}
-    catch(e){if(preview239||landed239)return;
+    catch(e){if(preview239)return false; /* 0.10.414 */
+      if(landed239)return true;
       moveBusy=false;moveMsg="下一张图没下载下来，留在原地";emitState();return;}
     texReady=true;
     if(landed239)return; /* 0.10.239 HD swap only */
@@ -16639,7 +17037,7 @@ function landFrame(im,base,gen,token,msg,pos){ /* 0.10.91 pos lands only on succ
     false,lim=>land239(lim,true),true,true);} /* 0.10.239 low-res first; 0.10.242 HD single flight */
 function moveToward(bearing){
   const base=viewQ||cur(); /* 0.10.133 */
-  if(!inGame||!base||submitted||blink||moveBusy||mode==="blink")return;
+  if(!inGame||!base||submitted||blink||moveBusy||mode==="blink"||_refreshing413)return; /* 0.10.414 */
   const baseSeq392=base.seq,baseLat392=base.lat,baseLon392=base.lon;_seqOnce392++; /* 0.10.392 seqOnce392 branch twin: base.seq/lat/lon read in the guards, the here point and the branch closure; once at entry (base is fixed all round), verdicts unchanged */
   if(panoPhase!=="ready"||qRules.noMove||!baseSeq392)return;
   if(!finNum(bearing))return; /* 0.10.98 NaN bearing burned a branch fetch */
@@ -17064,8 +17462,48 @@ window.tgMapPin=function(lat,lon){if(!isFinite(lat)||!isFinite(lon))return;wakeL
 window.tgMapReveal=function(glat,glon,rlat,rlon,skipped){if(!finite4_186(glat,glon,rlat,rlon))return;wakeLoop201();_mapDirty199=true; /* 0.10.201 */ /* 0.10.199 */ /* 0.10.186 */pin=normPin(glat,glon);reveal={guess:pin,real:normPin(rlat,rlon),_at:performance.now(),skipped:!!skipped}; /* 0.10.64; 0.10.107 skipped shows the real marker only */
   fitPoints(reveal.guess,reveal.real);drawMap();const _rv99=reveal;
   armRefit270(120,()=>{if(reveal!==_rv99||_rv99._userMoved)return;if(refitBg232(true,_bg217||(typeof document!=="undefined"&&document.hidden),false)){_refitBg232++;_refitPending232={rv:_rv99,guess:_rv99.guess,real:_rv99.real};return;}fitPoints(_rv99.guess,_rv99.real);},{rv:_rv99,guess:_rv99.guess,real:_rv99.real});}; /* 0.10.278 park payload */ /* 0.10.232 */ /* 0.10.99 */ /* 0.10.270 */
-window.tgMapReset=function(){wakeLoop201();_mapDirty199=true;clearRefit270(); /* 0.10.201; 0.10.270 */pin=null; /* 0.10.199 */reveal=null;mz=2;mzf=targetMzf=2;mcx=0.5;mcy=0.42;zoomAnchor=null;mVelX=mVelY=0;mPointers.clear();mMoved=99;mDown=null;mPinch=0;mPinchStartD=0;drawMap();}; /* 0.10.55 reset repaints now: state-only reset left the last reveal line on the mini map */ /* 0.10.41 a press held across the question change must not pin the new question */
+window.tgMapReset=function(){wakeLoop201();_mapDirty199=true;clearRefit270(); /* 0.10.201; 0.10.270 */pin=null; /* 0.10.199 */reveal=null;hint420=null; /* 0.10.420 new question clears the hint circle */mz=2;mzf=targetMzf=2;mcx=0.5;mcy=0.42;zoomAnchor=null;mVelX=mVelY=0;mPointers.clear();mMoved=99;mDown=null;mPinch=0;mPinchStartD=0;drawMap();}; /* 0.10.55 reset repaints now: state-only reset left the last reveal line on the mini map */ /* 0.10.41 a press held across the question change must not pin the new question */
 window.tgMapView=function(z,x,y){if(!isFinite(z)||!isFinite(x)||!isFinite(y))return;wakeLoop201();_mapDirty199=true; /* 0.10.201 */ /* 0.10.199 */ /* 0.10.41 NaN centre poisoned the map for good */ if(reveal){reveal._userMoved=true;clearRefit270();} /* 0.10.99 other web moved: no refit yank; 0.10.270 */ mzf=targetMzf=clamp(z,2,18);mz=Math.round(mzf);mcx=x-Math.floor(x);mcy=clamp(y,0,1); /* 0.10.105 unnormalized centre blanked the map */zoomAnchor=null;mVelX=mVelY=0;};
+/* 0.10.421 hint circle enlarged per device feedback (400km read as
+   a tiny ring around one city): radius 2500km (diameter ~5000km,
+   continent-scale). 1.0.0 centre fully random: offset distance
+   area-uniform over the whole circle (0.99R*sqrt(rand), random
+   bearing), so the answer is equally likely anywhere inside --
+   near the centre, mid-way, or right at the edge; no designed
+   offset band. 0.99R cap keeps it strictly inside despite float/
+   drawing error. Toggle per question; blink/submitted refuse.
+   No score penalty. */
+window.tgHint420=function(){if(MAPMODE||submitted||mode==="blink"||blink)return;
+  const q420=queue.length?cur():null;
+  if(!q420||!isFinite(q420.lat)||!isFinite(q420.lon))return;
+  /* 0.10.422 toggle: tap on, tap off, tap on again; centre/radius
+     fixed for the whole question */
+  if(_hint420Qid!==q420.id||!_hint420C){
+    const rKm420=2500,d420=0.99*rKm420*Math.sqrt(Math.random()),br420=Math.random()*Math.PI*2; /* 1.0.0 area-uniform offset over full circle */
+    const la420=q420.lat*DEG190,lo420=q420.lon*DEG190,ad420=d420/6371;
+    const cla420=Math.asin(Math.sin(la420)*Math.cos(ad420)
+      +Math.cos(la420)*Math.sin(ad420)*Math.cos(br420));
+    const clo420=lo420+Math.atan2(Math.sin(br420)*Math.sin(ad420)*Math.cos(la420),
+      Math.cos(ad420)-Math.sin(la420)*Math.sin(cla420));
+    _hint420Qid=q420.id;_hint420On=false;
+    _hint420C={lat:cla420/DEG190,lon:((clo420/DEG190+540)%360)-180,rKm:rKm420};}
+  _hint420On=!_hint420On;
+  bridge({type:"hint420",lat:_hint420C.lat,lon:_hint420C.lon,
+    rKm:_hint420C.rKm,on:_hint420On});
+  emitState();};
+window.tgMapHint420=function(lat,lon,rKm,on422){
+  if(!isFinite(lat)||!isFinite(lon)||!isFinite(rKm))return;
+  wakeLoop201();_mapDirty199=true;
+  if(on422===false||on422==="false"){hint420=null;drawMap();return;} /* 0.10.422 toggle off */
+  hint420={lat:lat,lon:lon,rKm:rKm};
+  if(MAPMODE==="sheet"){ /* frame the whole circle once, then free pan/zoom */
+    const _sz420=size155(mc);
+    if(_sz420.w&&_sz420.h){const cos420=Math.max(0.2,Math.cos(lat*DEG190));
+      const need420=Math.min(_sz420.w,_sz420.h)*0.42;
+      mzf=targetMzf=clamp(Math.log2(need420*40075.016*cos420/(rKm*256)),2,18);
+      mz=Math.round(mzf);mcx=lon2fx(lon);mcy=clamp(lat2fy(lat),0,1);
+      zoomAnchor=null;mVelX=mVelY=0;bridgeMapView();}}
+  drawMap();};
 window.tgMapZoom=function(d){wakeLoop201();_mapDirty199=true;zoomMap(d);}; /* 0.10.201 */ /* 0.10.199 */
 window.tgKick=function(){
   if(typeof document!=="undefined"&&document.hidden){
