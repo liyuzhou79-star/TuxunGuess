@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0.10.60 P0: tg_native holds the (encrypted) Mapillary token and
+     tile keys; never carry it into cloud backup.
+     0.10.84: pano/tile caches (512MB/80MB caps) and crash records
+     also stayed in backup: backups ballooned/failed, and an old
+     crash record + launch sentinel migrated to a new phone opened
+     straight onto the safe page. Scores/settings still back up. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="tg_secrets.xml" />
+    <exclude domain="file" path="pano-cache/" />
+    <exclude domain="file" path="tile-cache/" />
+    <exclude domain="file" path="crash.txt" />
+    <exclude domain="file" path="crash.txt.tmp" />
+    <exclude domain="file" path="crash-last.txt" />
+    <exclude domain="file" path="crash-last.txt.tmp" />
+    <exclude domain="file" path="launch-pending.txt" />
+</full-backup-content>
