@@ -3672,7 +3672,7 @@ class PanoCache(context: Context) {
                     panoRead256++; panoStep262++; panoCut264++; panoCut266++; panoTrim268++; panoTrim270++; panoTrim272++; panoTrim274++; panoTrim276++; panoTrim278++; panoTrim280++; panoTrim282++; panoTrim284++; panoTrim286++; panoTrim288++; panoTrim290++; panoTrim292++; panoTrim294++; panoTrim296++; panoTrim298++; panoTrim300++; panoTrim302++; panoTrim304++; panoTrim306++; panoTrim308++; panoTrim310++; panoTrim312++; panoTrim314++; panoTrim316++; panoTrim318++; panoTrim320++; panoTrim322++; panoTrim324++; panoTrim326++; panoTrim328++; panoTrim330++; panoTrim332++; panoTrim334++; panoTrim336++; panoTrim338++; panoTrim340++; panoTrim342++; panoTrim344++; panoTrim346++; panoTrim348++; panoTrim350++; panoTrim352++; panoTrim354++; panoTrim356++; panoTrim358++; panoTrim360++; panoTrim362++; panoTrim364++; panoTrim366++; panoTrim368++; panoTrim370++; panoTrim372++; panoTrim374++; panoTrim376++; panoTrim378++; panoHold380++; panoHold382++; panoHold384++; panoHold386++; panoHold388++; panoHold390++; panoHold392++; panoHold394++; panoHold396++; panoHold398++; panoHold400++; panoHold402++; panoHold404++; panoHold406++; panoHold408++ // 0.10.256 read-gap caps armed (panoRead256 mirror); 0.10.262 connect/read/body caps armed (panoStep262 mirror); 0.10.264 caps armed (panoCut264 mirror); 0.10.266 caps armed (panoCut266 mirror); 0.10.268 caps armed (panoTrim268 mirror); 0.10.270 caps armed (panoTrim270 mirror); 0.10.272 caps armed (panoTrim272 mirror); 0.10.274 caps armed (panoTrim274 mirror); 0.10.276 caps armed (panoTrim276 mirror)
                     conn.connectTimeout = minOf(5000L, panoRemain358).toInt() // 0.10.410 restored from 30ms // 0.10.378 connect 0.033s->0.030s (panoTrim378 mirror); 0.10.376 connect 0.036s->0.033s (panoTrim376 mirror); 0.10.374 connect 0.039s->0.036s (panoTrim374 mirror); 0.10.372 connect 0.042s->0.039s (panoTrim372 mirror); 0.10.370 connect 0.046s->0.042s capped at the download-chain remainder (panoPark358, panoTrim370 mirror); 0.10.368 connect 0.050s->0.046s capped at the download-chain remainder (panoPark358, panoTrim368 mirror); 0.10.366 connect 0.054s->0.050s capped at the download-chain remainder (panoPark358, panoTrim366 mirror); 0.10.364 connect 0.059s->0.054s capped at the download-chain remainder (panoPark358, panoTrim364 mirror); 0.10.362 connect 0.064s->0.059s capped at the download-chain remainder (panoPark358, panoTrim362 mirror); 0.10.360 connect 0.070s->0.064s capped at the download-chain remainder (panoPark358, panoTrim360 mirror); 0.10.358 connect 0.076s->0.070s capped at the download-chain remainder (panoPark358, panoTrim358 mirror); 0.10.356 connect 0.083s->0.076s (panoTrim356 mirror); 0.10.354 connect 0.090s->0.083s (panoTrim354 mirror); 0.10.352 connect 0.098s->0.090s (panoTrim352 mirror); 0.10.350 connect 0.106s->0.098s (panoTrim350 mirror); 0.10.348 connect 0.115s->0.106s (panoTrim348 mirror); 0.10.346 connect 0.125s->0.115s (panoTrim346 mirror); 0.10.344 connect 0.136s->0.125s (panoTrim344 mirror); 0.10.342 connect 0.148s->0.136s (panoTrim342 mirror); 0.10.340 connect 0.161s->0.148s (panoTrim340 mirror); 0.10.338 connect 0.175s->0.161s (panoTrim338 mirror); 0.10.336 connect 0.190s->0.175s (panoTrim336 mirror); 0.10.334 connect 0.206s->0.190s (panoTrim334 mirror); 0.10.332 connect 0.224s->0.206s (panoTrim332 mirror); 0.10.330 connect 0.243s->0.224s (panoTrim330 mirror); 0.10.328 connect 0.264s->0.243s (panoTrim328 mirror); 0.10.326 connect 0.287s->0.264s (panoTrim326 mirror); 0.10.324 connect 0.312s->0.287s (panoTrim324 mirror); 0.10.322 connect 0.339s->0.312s (panoTrim322 mirror); 0.10.320 connect 0.369s->0.339s (panoTrim320 mirror); 0.10.318 connect 0.401s->0.369s (panoTrim318 mirror); 0.10.316 connect 0.436s->0.401s (panoTrim316 mirror); 0.10.314 connect 0.474s->0.436s (panoTrim314 mirror); 0.10.312 connect 0.515s->0.474s (panoTrim312 mirror); 0.10.310 connect 0.560s->0.515s (panoTrim310 mirror); 0.10.308 connect 0.609s->0.560s (panoTrim308 mirror); 0.10.306 connect 0.662s->0.609s (panoTrim306 mirror); 0.10.304 connect 0.72s->0.662s (panoTrim304 mirror); 0.10.302 connect 0.78s->0.72s (panoTrim302 mirror); 0.10.300 connect 0.85s->0.78s (panoTrim300 mirror); 0.10.298 connect 0.92s->0.85s (panoTrim298 mirror); 0.10.296 connect 1s->0.92s (panoTrim296 mirror); 0.10.294 connect 1.09s->1s (panoTrim294 mirror); 0.10.262 connect 6s->5s both lanes (260: cold 8s->6s like hot); 0.10.264 5s->4s; 0.10.266 4s->3.5s; 0.10.268 3.5s->3.1s; 0.10.270 3.1s->2.8s; 0.10.272 2.8s->2.5s; 0.10.274 2.5s->2.3s; 0.10.276 2.3s->2.12s; 0.10.278 2.12s->1.95s; 0.10.280 1.95s->1.79s; 0.10.282 1.79s->1.65s; 0.10.284 1.65s->1.52s; 0.10.286 1.52s->1.4s; 0.10.288 1.4s->1.29s; 0.10.290 1.29s->1.19s; 0.10.292 1.19s->1.09s
                     conn.readTimeout = if (hot246) 8000 else 6000 // 0.10.410 restored from 51/38ms // 0.10.378 hot read gap 0.056s->0.051s, cold 0.041s->0.038s (panoTrim378 mirror); 0.10.376 hot read gap 0.061s->0.056s, cold 0.045s->0.041s (panoTrim376 mirror); 0.10.374 hot read gap 0.066s->0.061s, cold 0.049s->0.045s (panoTrim374 mirror); 0.10.372 hot read gap 0.072s->0.066s, cold 0.053s->0.049s (panoTrim372 mirror); 0.10.370 hot read gap 0.078s->0.072s, cold 0.058s->0.053s (panoTrim370 mirror); 0.10.368 hot read gap 0.085s->0.078s, cold 0.063s->0.058s (panoTrim368 mirror); 0.10.366 hot read gap 0.092s->0.085s, cold 0.069s->0.063s (panoTrim366 mirror); 0.10.364 hot read gap 0.100s->0.092s, cold 0.075s->0.069s (panoTrim364 mirror); 0.10.362 hot read gap 0.109s->0.100s, cold 0.082s->0.075s (panoTrim362 mirror); 0.10.360 hot read gap 0.118s->0.109s, cold 0.089s->0.082s (panoTrim360 mirror); 0.10.358 hot read gap 0.128s->0.118s, cold 0.097s->0.089s (panoTrim358 mirror); 0.10.356 hot read gap 0.139s->0.128s, cold 0.105s->0.097s (panoTrim356 mirror); 0.10.354 hot read gap 0.151s->0.139s, cold 0.114s->0.105s (panoTrim354 mirror); 0.10.352 hot read gap 0.164s->0.151s, cold 0.124s->0.114s (panoTrim352 mirror); 0.10.350 hot read gap 0.178s->0.164s, cold 0.135s->0.124s (panoTrim350 mirror); 0.10.348 hot read gap 0.193s->0.178s, cold 0.147s->0.135s (panoTrim348 mirror); 0.10.346 hot read gap 0.210s->0.193s, cold 0.160s->0.147s (panoTrim346 mirror); 0.10.344 hot read gap 0.228s->0.210s, cold 0.174s->0.160s (panoTrim344 mirror); 0.10.342 hot read gap 0.248s->0.228s, cold 0.189s->0.174s (panoTrim342 mirror); 0.10.340 hot read gap 0.269s->0.248s, cold 0.205s->0.189s (panoTrim340 mirror); 0.10.338 hot read gap 0.292s->0.269s, cold 0.223s->0.205s (panoTrim338 mirror); 0.10.336 hot read gap 0.317s->0.292s, cold 0.242s->0.223s (panoTrim336 mirror); 0.10.334 hot read gap 0.345s->0.317s, cold 0.263s->0.242s (panoTrim334 mirror); 0.10.332 hot read gap 0.375s->0.345s, cold 0.286s->0.263s (panoTrim332 mirror); 0.10.330 hot read gap 0.408s->0.375s, cold 0.311s->0.286s (panoTrim330 mirror); 0.10.328 hot read gap 0.444s->0.408s, cold 0.338s->0.311s (panoTrim328 mirror); 0.10.326 hot read gap 0.483s->0.444s, cold 0.367s->0.338s (panoTrim326 mirror); 0.10.324 hot read gap 0.525s->0.483s, cold 0.399s->0.367s (panoTrim324 mirror); 0.10.322 hot read gap 0.571s->0.525s, cold 0.434s->0.399s (panoTrim322 mirror); 0.10.320 hot read gap 0.621s->0.571s, cold 0.472s->0.434s (panoTrim320 mirror); 0.10.318 hot read gap 0.675s->0.621s, cold 0.513s->0.472s (panoTrim318 mirror); 0.10.316 hot read gap 0.734s->0.675s, cold 0.558s->0.513s (panoTrim316 mirror); 0.10.314 hot read gap 0.798s->0.734s, cold 0.606s->0.558s (panoTrim314 mirror); 0.10.312 hot read gap 0.867s->0.798s, cold 0.659s->0.606s (panoTrim312 mirror); 0.10.310 hot read gap 0.942s->0.867s, cold 0.716s->0.659s (panoTrim310 mirror); 0.10.308 hot read gap 1.024s->0.942s, cold 0.778s->0.716s (panoTrim308 mirror); 0.10.306 hot read gap 1.113s->1.024s, cold 0.846s->0.778s (panoTrim306 mirror); 0.10.304 hot read gap 1.21s->1.113s, cold 0.92s->0.846s (panoTrim304 mirror); 0.10.302 hot read gap 1.32s->1.21s, cold 1.0s->0.92s (panoTrim302 mirror); 0.10.300 hot read gap 1.44s->1.32s, cold 1.09s->1.0s (panoTrim300 mirror); 0.10.298 hot read gap 1.56s->1.44s, cold 1.18s->1.09s (panoTrim298 mirror); 0.10.296 hot read gap 1.7s->1.56s, cold 1.28s->1.18s (panoTrim296 mirror); 0.10.294 hot read gap 1.85s->1.7s, cold 1.39s->1.28s (panoTrim294 mirror); 0.10.262 hot read gap 10s->8s, cold 8s->6s (256: 15s/10s->10s/8s); 0.10.264 hot 7s, cold 5s; 0.10.266 hot 6s, cold 4.5s; 0.10.268 hot 5.4s, cold 4s; 0.10.270 hot 4.8s, cold 3.6s; 0.10.272 hot 4.3s, cold 3.2s; 0.10.274 hot 3.95s, cold 2.95s; 0.10.276 hot 3.64s, cold 2.72s; 0.10.278 hot 3.35s, cold 2.5s; 0.10.280 hot 3.08s, cold 2.3s; 0.10.282 hot 2.83s, cold 2.12s; 0.10.284 hot 2.6s, cold 1.95s; 0.10.286 hot 2.39s, cold 1.79s; 0.10.288 hot 2.2s, cold 1.65s; 0.10.290 hot 2.02s, cold 1.52s; 0.10.292 hot 1.85s, cold 1.39s
-                    conn.setRequestProperty("User-Agent", "TuxunGuess/0.10")
+                    conn.setRequestProperty("User-Agent", "TuxunGuess/1.10.33")
                     conn.instanceFollowRedirects = false
                     var next: String? = null
                     var code214 = -1
@@ -5246,7 +5246,7 @@ safeString(
         }
         return buildString {
             appendLine("TuxunGuess 诊断报告")
-            appendLine("版本: 0.10.244 (258)")
+            appendLine("版本: 1.10.33 (502)") // 1.10.30 was stuck at 0.10.244 (258); patch_native_1130 re-syncs from tools/version.txt each pack
             appendLine("Android: ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT})")
             appendLine("设备: ${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
             appendLine("WebView: $webViewVer")
@@ -5968,6 +5968,194 @@ safeString(
         }
     }
 
+
+    // 1.10.18 native-side user settings travel with the
+    // backup (theme/dynamic/font/reduce-motion/contrast/
+    // map-left, haptics, reminder): JS never sees the
+    // prefs, so export injects them into the JSON text
+    // here and the importDone event carries them back on
+    // overwrite only (merge keeps local, the settings
+    // caliber). Derived/device state never travels: home
+    // snapshot, tile usage, reminder last-fired date,
+    // onboarding flag, secrets. Appearance states are
+    // remember-initialised in setContent, so a changed
+    // appearance recreates the activity once (the import
+    // notice is stashed in prefs and restored after);
+    // haptics/reminder apply live without a recreate.
+    // 1.10.24 receipt: injection/landing failures used
+    // to be swallowed whole -- the export shipped
+    // without the native block, or the import notice
+    // claimed success while commit() had failed and
+    // the appearance reverted on restart. Failures now
+    // append a named receipt to the notice (the JS
+    // settings landing drops ride the same receipt).
+    private fun appendNotice132(suffix: String) {
+        try {
+            if (suffix.isEmpty()) return
+            noticeText.value = (noticeText.value ?: "") + suffix
+        } catch (_: Exception) {
+        }
+    }
+
+    // 1.10.25 the receipt is collected, not noticed:
+    // it used to append to whatever notice was showing
+    // before the file was even written, so a write/share
+    // failure overwrote it whole and a cancelled chooser
+    // left a receipt for a backup never shared. The
+    // export handler reports it after the chooser opens.
+    private fun exportNativeSettings127(
+        text: String, receipt133: StringBuilder): String {
+        var attempted132 = false
+        try {
+            if (!text.startsWith("{\"app\":\"TuxunGuess\"") ||
+                !text.endsWith("}")) return text
+            attempted132 = true
+            val prefs = getSharedPreferences("tg_native", Context.MODE_PRIVATE)
+            val ns = JSONObject()
+            ns.put("themeMode", safeString(prefs, "themeMode", "system")
+                ?.takeIf { it == "system" || it == "light" || it == "dark" }
+                ?: "system")
+            ns.put("dynamic", safeBool(prefs, "dynamic", true))
+            ns.put("a11yFont", safeFloat(prefs, "a11y_font", 1f)
+                .takeIf { it == 1f || it == 1.15f || it == 1.3f } ?: 1f)
+            ns.put("reduceMotion", safeBool(prefs, "a11y_reduce_motion", false))
+            ns.put("contrast", safeBool(prefs, "a11y_contrast", false))
+            ns.put("mapLeft", safeBool(prefs, "a11y_map_left", false))
+            ns.put("haptics", safeBool(prefs, "haptics", true))
+            ns.put("strength", safeString(prefs, "strength", "medium")
+                ?.takeIf { it == "light" || it == "medium" || it == "strong" }
+                ?: "medium")
+            ns.put("reminderOn", safeBool(prefs, "reminder_on", false))
+            ns.put("reminderHour",
+                safeInt(prefs, "reminder_hour", 20).coerceIn(0, 23))
+            ns.put("reminderMinute",
+                safeInt(prefs, "reminder_minute", 0).coerceIn(0, 59))
+            return text.dropLast(1) + ",\"nativeSettings\":" + ns + "}"
+        } catch (_: Exception) {
+            if (attempted132) receipt133.append(
+                "备份里没带上外观/提醒设置，其余都在。")
+            return text
+        }
+    }
+
+    // 1.10.25 export receipt: index rows shed for the
+    // size budget (JS counts them, shed133) plus the
+    // native-injection receipt, reported as one notice
+    // only after the share chooser actually opens; a
+    // failed write/share reports the failure alone.
+    // 1.10.26 CSV sheds oldest score rows the same way;
+    // its receipt must not claim index rows were shed.
+    private fun exportReceipt133(
+        shed133: Int, receipt133: StringBuilder,
+        name134: String): String {
+        val out133 = StringBuilder()
+        if (shed133 > 0) out133.append(
+            if (name134.endsWith(".csv"))
+                "成绩太多，CSV 里少带了 " + shed133 +
+                    " 条最旧记录，其余都在。"
+            else "题库索引太多，备份里少带了 " + shed133 +
+                " 条索引，成绩和收藏都在。")
+        out133.append(receipt133)
+        return out133.toString()
+    }
+
+    private fun applyNativeSettings127(o: JSONObject) {
+        var landed132 = false
+        try {
+            // 1.10.24 JS settings landing drops, named
+            val setDrop132 = o.optString("settingsDropped132")
+            if (setDrop132.isNotEmpty()) appendNotice132(
+                "设置没落地：" + setDrop132 + "（保留本机）。")
+            if (o.optString("mode") != "overwrite") return
+            val ns = o.optJSONObject("nativeSettings") ?: return
+            val prefs = getSharedPreferences("tg_native", Context.MODE_PRIVATE)
+            val edit = prefs.edit()
+            var appearanceChanged = false
+            var applied132 = 0
+            fun boolField(key: String, pref: String, def: Boolean,
+                          appearance: Boolean) {
+                val v = ns.opt(key) as? Boolean ?: return
+                if (appearance && v != safeBool(prefs, pref, def))
+                    appearanceChanged = true
+                edit.putBoolean(pref, v); applied132++
+            }
+            (ns.opt("themeMode") as? String)
+                ?.takeIf { it == "system" || it == "light" || it == "dark" }
+                ?.let {
+                    if (it != safeString(prefs, "themeMode", "system"))
+                        appearanceChanged = true
+                    edit.putString("themeMode", it); applied132++
+                }
+            boolField("dynamic", "dynamic", true, true)
+            (ns.opt("a11yFont") as? Number)?.toFloat()
+                ?.takeIf { it == 1f || it == 1.15f || it == 1.3f }
+                ?.let {
+                    if (it != safeFloat(prefs, "a11y_font", 1f))
+                        appearanceChanged = true
+                    edit.putFloat("a11y_font", it); applied132++
+                }
+            boolField("reduceMotion", "a11y_reduce_motion", false, true)
+            boolField("contrast", "a11y_contrast", false, true)
+            boolField("mapLeft", "a11y_map_left", false, true)
+            boolField("haptics", "haptics", true, false)
+            (ns.opt("strength") as? String)
+                ?.takeIf { it == "light" || it == "medium" || it == "strong" }
+                ?.let { edit.putString("strength", it); applied132++ }
+            boolField("reminderOn", "reminder_on", false, false)
+            (ns.opt("reminderHour") as? Number)?.let {
+                if (it.toDouble() % 1.0 == 0.0 && it.toInt() in 0..23) {
+                    edit.putInt("reminder_hour", it.toInt())
+                    applied132++
+                }
+            }
+            (ns.opt("reminderMinute") as? Number)?.let {
+                if (it.toDouble() % 1.0 == 0.0 && it.toInt() in 0..59) {
+                    edit.putInt("reminder_minute", it.toInt())
+                    applied132++
+                }
+            }
+            val commitOk132 = edit.commit()
+            if (applied132 == 0 && ns.length() > 0)
+                appendNotice132(
+                    "外观/提醒设置无效，没落地（保留本机）。")
+            else if (!commitOk132)
+                appendNotice132(
+                    "外观/提醒设置没能保存（保留本机）。")
+            if (!commitOk132) return
+            landed132 = true
+            Haptics.enabled = !safeModeProcess &&
+                safeBool(prefs, "haptics", true)
+            Haptics.strength =
+                safeString(prefs, "strength", "medium") ?: "medium"
+            if (!safeModeProcess) Reminder.schedule(this)
+            if (appearanceChanged) {
+                // stash carries the receipt too; if the
+                // stash itself fails, keep this activity
+                // (and the notice) instead of recreating
+                // into a lost receipt
+                val stashed132 = noticeText.value?.let {
+                    prefs.edit()
+                        .putString("import_notice127", it).commit()
+                } ?: true
+                if (stashed132) recreate()
+            }
+        } catch (_: Exception) {
+            if (!landed132) appendNotice132(
+                "外观/提醒设置没能保存（保留本机）。")
+        }
+    }
+
+    private fun restoreImportNotice127() {
+        try {
+            val prefs = getSharedPreferences("tg_native", Context.MODE_PRIVATE)
+            val v = safeString(prefs, "import_notice127", "") ?: ""
+            if (v.isEmpty()) return
+            prefs.edit().remove("import_notice127").apply()
+            if (noticeText.value == null) noticeText.value = v
+        } catch (_: Exception) {
+        }
+    }
+
     private fun handleEvent(o: JSONObject) {
         // 0.10.39 in-game events only count on the Game page: a reveal
         // queued before the user went home opened the map sheet over
@@ -6328,10 +6516,19 @@ safeString(
                 // collections 10 / presets 5) used to be silent
                 // behind a plain success notice
                 val dropped = o.optInt("dropped", 0).coerceAtLeast(0)
+                // 1.10.25 drops named by class (成绩/收藏
+                // 题单/遇到标记/设置/索引), not only a
+                // total blamed on caps -- quota and
+                // setting refusals are not caps
+                val dropParts133 = o.optString("droppedParts133")
                 noticeText.value =
                     (if (o.optString("mode") == "overwrite") "已覆盖导入，本机成绩已替换。"
                     else "已合并导入，本机原有记录保留。") +
-                        if (dropped > 0) "有 $dropped 项因已满上限没导入。" else ""
+                        if (dropped > 0) "有 $dropped 项没导入" +
+                            (if (dropParts133.isNotEmpty())
+                                "（$dropParts133）" else "") + "。"
+                        else ""
+                applyNativeSettings127(o) // 1.10.18
             }
             "export" -> { // 0.10.71 L3: share as a real file, never a giant text extra
                 // 0.10.84 deleting old exports + writing up to 8MB
@@ -6348,7 +6545,14 @@ safeString(
                 }
                 val name = if (rawName.isEmpty() || allDots197)
                     "tuxunguess-export.json" else rawName
-                val text = o.optString("text")
+                // 1.10.18 native settings ride the JSON backup
+                // 1.10.25 receipt collected here, reported
+                // after the chooser opens (see above)
+                val receipt133 = StringBuilder()
+                val text = exportNativeSettings127(
+                    o.optString("text"), receipt133)
+                val exportReceipt133 = exportReceipt133(
+                    o.optInt("shed133", 0), receipt133, name)
                 Thread {
                     // 0.10.98 serialized + keep newest 3: deleting
                     // every old export killed the previous share
@@ -6404,14 +6608,22 @@ safeString(
                         // 0.10.163 mtime stat-ed once per file,
                         // was per comparison in sortedByDescending
                         // 0.10.184 direct loop, was filter lambda
+                        // 1.10.27 keep-newest-3 pins the
+                        // file just written: mtime ties
+                        // (same granularity window) sorted
+                        // by listFiles order, so the new
+                        // export itself could be deleted
+                        // before its share target read it.
+                        // The other newest 2 by mtime stay.
                         val exports163 = ArrayList<java.io.File>()
                         val listed184 = dir.listFiles()
                         if (listed184 != null) {
                             for (f184 in listed184)
-                                if (f184.extension == f.extension)
+                                if (f184.extension == f.extension &&
+                                    f184.name != f.name)
                                     exports163.add(f184)
                         }
-                        if (exports163.size > 3) {
+                        if (exports163.size > 2) {
                             val mt163 = LongArray(exports163.size) {
                                 exports163[it].lastModified()
                             }
@@ -6421,20 +6633,30 @@ safeString(
                                 val c185 = mt163[b185].compareTo(mt163[a185])
                                 if (c185 != 0) c185 else a185.compareTo(b185)
                             }
-                            for (k163 in 3 until ord163.size)
+                            for (k163 in 2 until ord163.size)
                                 exports163[ord163[k163]].delete()
                         }
-                        val uri = ExportProvider.uriFor(f.name) // 0.10.78 own provider, no androidx FileProvider at startup
+                        // 1.10.27 subject/type name the
+                        // actual file: a same-second rename
+                        // (millis suffix) left the subject
+                        // naming a file that was not shared
+                        val shareName135 = f.name
+                        val uri = ExportProvider.uriFor(shareName135) // 0.10.78 own provider, no androidx FileProvider at startup
                         runOnUiThread {
                             if (activityDestroyed) return@runOnUiThread
                             try {
                                 val send = Intent(Intent.ACTION_SEND).apply {
-                                    setType(if (name.endsWith(".csv")) "text/csv" else "application/json")
+                                    setType(if (shareName135.endsWith(".csv")) "text/csv" else "application/json")
                                     putExtra(Intent.EXTRA_STREAM, uri)
-                                    putExtra(Intent.EXTRA_SUBJECT, name)
+                                    putExtra(Intent.EXTRA_SUBJECT, shareName135)
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
                                 startActivity(Intent.createChooser(send, "导出 TuxunGuess 数据"))
+                                // 1.10.25 receipt after the
+                                // chooser opens, replacing any
+                                // stale notice; empty = silent
+                                if (exportReceipt133.isNotEmpty())
+                                    noticeText.value = exportReceipt133
                             } catch (e: Exception) {
                                 noticeText.value = "导出失败：${e.message ?: "未知错误"}"
                             }
@@ -6472,7 +6694,7 @@ safeString(
         s.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         // 0.10.62 JS fetch cannot set User-Agent; append the app
         // identity so Nominatim/Mapillary/Commons see a valid UA
-        s.userAgentString = (s.userAgentString ?: "") + " TuxunGuess/0.10"
+        s.userAgentString = (s.userAgentString ?: "") + " TuxunGuess/1.10.33"
         s.safeBrowsingEnabled = true
         s.mediaPlaybackRequiresUserGesture = false
         s.loadWithOverviewMode = true
@@ -6879,6 +7101,7 @@ safeString(
         // launch. Boot-forward path is not resumed yet; onResume
         // still clears there, window unchanged.
         if (activityResumed) CrashLog.clearLaunch(this)
+        restoreImportNotice127() // 1.10.18
     }
 
     // 0.10.75 safe-page clear: panorama/tile/export caches only --
@@ -6921,13 +7144,46 @@ safeString(
                     f362.delete()
                 }
                 synchronized(exportLock) {
-                    val export185 =
-                        java.io.File(cacheDir, "export").listFiles()
-                    if (export185 != null) {
-                        for (f185 in export185) {
-                            if (clearPark362(clearDeadline362)) break
-                            f185.delete()
+                    // 1.10.30 export directory: crash logs
+                    // only (tuxunguess-crash-*.txt, the
+                    // Boot clearCaches twin caliber); the
+                    // whole directory used to go, taking
+                    // keep-newest-3 backups awaiting their
+                    // share target. 1.10.31 still deleted
+                    // every crash log awaiting its share
+                    // target; now keeps the newest 3 (the
+                    // keep-3 caliber, fixed legacy name
+                    // oldest) and deletes only older
+                    // excess, deadline-checked per round,
+                    // stopping on a failed delete.
+                    // Backups/other exports stay,
+                    // pano/tile still clear whole.
+                    val dir139 =
+                        java.io.File(cacheDir, "export")
+                    while (true) {
+                        if (clearPark362(clearDeadline362)) break
+                        val listed139 = dir139.listFiles() ?: break
+                        var count139 = 0
+                        var oldest139: java.io.File? = null
+                        var oldestKey139 = ""
+                        for (f139 in listed139) {
+                            if (!f139.name.startsWith(
+                                    "tuxunguess-crash-") ||
+                                !f139.name.endsWith(".txt"))
+                                continue
+                            count139++
+                            val key139 =
+                                if (f139.name
+                                    == "tuxunguess-crash-log.txt")
+                                    "" else f139.name
+                            if (oldest139 == null
+                                || key139 < oldestKey139) {
+                                oldest139 = f139
+                                oldestKey139 = key139
+                            }
                         }
+                        if (count139 <= 3 || oldest139 == null) break
+                        if (!oldest139.delete()) break
                     }
                 }
             } catch (_: Exception) { }
@@ -6963,13 +7219,27 @@ safeString(
                 synchronized(exportLock) {
                     val dir = java.io.File(cacheDir, "export")
                         .apply { mkdirs() }
-                    run { // 0.10.185 direct loop; only newest export stays
-                        val listed185 = dir.listFiles()
-                        if (listed185 != null)
-                            for (f185 in listed185) f185.delete()
-                    }
+                    // 1.10.28 crash filename: the fixed
+                    // name overwrote the previous crash
+                    // log at the share destination and
+                    // told crashes apart by nothing, and
+                    // deleting every old .txt before the
+                    // write killed the previous log still
+                    // awaiting its share target. Date+time
+                    // name (the export caliber), cleanup
+                    // after the write keeps newest 3 .txt
+                    // with the just-written file pinned.
+                    // (The 1.10.27 smali delete loop also
+                    // clobbered its array-length register
+                    // with ".txt" -- a type-merge conflict
+                    // the locals scan cannot see; the
+                    // loop is gone from the patch.)
+                    val stamp136 = java.text.SimpleDateFormat(
+                        "yyyyMMdd-HHmmss",
+                        java.util.Locale.US).format(
+                        java.util.Date())
                     val f = java.io.File(dir,
-                        "tuxunguess-crash-log.txt")
+                        "tuxunguess-crash-$stamp136.txt")
                     val crashDeadline361 =
                         System.currentTimeMillis() + 10_000L
                     val crashBytes361 =
@@ -6988,12 +7258,52 @@ safeString(
                             off361 += n361
                         }
                     }
+                    run { // 1.10.28 keep newest 3 crash
+                        // logs, just-written pinned; name
+                        // order is chronological.
+                        // 1.10.29 the pre-1.10.28 fixed
+                        // name counts as oldest (name
+                        // order read it as newest
+                        // forever, pinning a keep-3
+                        // slot), and a failed delete
+                        // stops the loop instead of
+                        // spinning forever holding
+                        // exportLock. Backup .json/.csv
+                        // files are never touched:
+                        // .txt only, ordinary exports
+                        // keep newest 3 per extension.
+                        while (true) {
+                            val listed136 = dir.listFiles()
+                                ?: break
+                            var count136 = 0
+                            var oldest136: java.io.File? = null
+                            var oldestKey137 = ""
+                            for (f136 in listed136) {
+                                if (!f136.name.endsWith(".txt")
+                                    || f136.name == f.name)
+                                    continue
+                                count136++
+                                val key137 =
+                                    if (f136.name
+                                        == "tuxunguess-crash-log.txt")
+                                        "" else f136.name
+                                if (oldest136 == null
+                                    || key137 < oldestKey137) {
+                                    oldest136 = f136
+                                    oldestKey137 = key137
+                                }
+                            }
+                            if (count136 <= 2
+                                || oldest136 == null) break
+                            if (!oldest136.delete()) break
+                        }
+                    }
                     val uri = ExportProvider.uriFor(f.name) // 0.10.78
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_STREAM, uri)
-                        putExtra(Intent.EXTRA_SUBJECT,
-                            "TuxunGuess 崩溃日志")
+                        // 1.10.28 subject names the file
+                        putExtra(Intent.EXTRA_SUBJECT, f.name)
                         addFlags(
                             Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
@@ -7113,7 +7423,7 @@ safeString(
                     ) {
                         Icon(Icons.Filled.Delete, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
-                        Text(if (cleared) "缓存已清除（成绩和令牌没动）" else "清缓存（不清成绩和令牌）")
+                        Text(if (cleared) "缓存已清除（成绩、令牌、备份、最新日志没动）" else "清缓存（不清成绩、令牌、备份、最新日志）")
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
@@ -8341,7 +8651,7 @@ safeString(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                "街景猜地点 · 1.0.0",
+                                "街景猜地点 · 1.10.33",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -8484,7 +8794,10 @@ safeString(
                                 // 0.10.110 classic best on the card, same as streak
                                 subtitle = if (m == null) "正在读取…" else
                                     "随机 5 题" + classicBest165
-                                        .let { if (it > 0) " · 最高 $it" else "" }, // 0.10.165
+                                        .let { if (it > 0) " · 最高 $it" else "" } + // 0.10.165
+                                        // 1.6.0 ready games on the classic card (bridge readyGames150)
+                                        (m?.optInt("readyGames150") ?: 0)
+                                            .let { if (it > 0) " · 已备好 $it 局" else "" },
                                 enabled = m != null, // 0.10.107
                             ) { onStart("classic", false, null) }
                         }
@@ -9125,7 +9438,7 @@ safeString(
                 bankStep254++; bankStep263++; bankStep265++; bankStep267++; bankStep269++; bankStep271++; bankStep273++; bankStep275++; bankStep277++; bankStep279++; bankStep281++; bankStep283++; bankStep285++; bankStep287++; bankStep289++; bankStep291++; bankStep293++; bankStep295++; bankStep297++; bankStep299++; bankStep301++; bankStep303++; bankStep305++; bankStep307++; bankStep309++; bankStep311++; bankStep313++; bankStep315++; bankStep317++; bankStep319++; bankStep321++; bankStep323++; bankStep325++; bankStep327++; bankStep329++; bankStep331++; bankStep333++; bankStep335++; bankStep337++; bankStep339++; bankStep341++; bankStep343++; bankStep345++; bankStep347++; bankStep349++; bankStep351++; bankStep353++; bankStep355++; bankStep357++; bankStep359++; bankStep361++; bankStep363++; bankStep365++; bankStep367++; bankStep369++; bankStep371++; bankStep373++; bankStep375++; bankStep377++; bankStep379++; bankStep381++; bankStep383++ // 0.10.254 cover step caps armed (bankStep254 mirror); 0.10.263 caps armed (nativeStep263 mirror); 0.10.265 caps armed (nativeCut265 mirror); 0.10.267 caps armed (nativeTrim267 mirror); 0.10.269 caps armed (nativeTrim269 mirror); 0.10.271 caps armed (nativeTrim271 mirror); 0.10.273 caps armed (nativeTrim273 mirror)
                 connectTimeout = minOf(4000L, coverRemain357).toInt(); readTimeout = 6000 // 0.10.410 restored from 22/39ms // 0.10.377 cover connect 0.024s->0.022s capped at the hop-chain remainder (coverPark357), read 0.042s->0.039s (nativeTrim377 mirror); 0.10.375 cover connect 0.026s->0.024s capped at the hop-chain remainder (coverPark357), read 0.046s->0.042s (nativeTrim375 mirror); 0.10.373 cover connect 0.028s->0.026s capped at the hop-chain remainder (coverPark357), read 0.050s->0.046s (nativeTrim373 mirror); 0.10.371 cover connect 0.031s->0.028s capped at the hop-chain remainder (coverPark357), read 0.054s->0.050s (nativeTrim371 mirror); 0.10.369 cover connect 0.034s->0.031s capped at the hop-chain remainder (coverPark357), read 0.059s->0.054s (nativeTrim369 mirror); 0.10.367 cover connect 0.037s->0.034s capped at the hop-chain remainder (coverPark357), read 0.064s->0.059s (nativeTrim367 mirror); 0.10.365 cover connect 0.040s->0.037s capped at the hop-chain remainder (coverPark357), read 0.070s->0.064s (nativeTrim365 mirror); 0.10.363 cover connect 0.043s->0.040s capped at the hop-chain remainder (coverPark357), read 0.076s->0.070s (nativeTrim363 mirror); 0.10.361 cover connect 0.047s->0.043s capped at the hop-chain remainder (coverPark357), read 0.083s->0.076s (nativeTrim361 mirror); 0.10.359 cover connect 0.051s->0.047s capped at the hop-chain remainder (coverPark357), read 0.090s->0.083s (nativeTrim359 mirror); 0.10.357 cover connect 0.055s->0.051s capped at the hop-chain remainder (coverPark357), read 0.098s->0.090s (nativeTrim357 mirror); 0.10.355 cover connect 0.060s->0.055s/read 0.106s->0.098s (nativeTrim355 mirror); 0.10.353 cover connect 0.065s->0.060s/read 0.115s->0.106s (nativeTrim353 mirror); 0.10.351 cover connect 0.071s->0.065s/read 0.125s->0.115s (nativeTrim351 mirror); 0.10.349 cover connect 0.077s->0.071s/read 0.136s->0.125s (nativeTrim349 mirror); 0.10.347 cover connect 0.084s->0.077s/read 0.148s->0.136s (nativeTrim347 mirror); 0.10.345 cover connect 0.091s->0.084s/read 0.161s->0.148s (nativeTrim345 mirror); 0.10.343 cover connect 0.099s->0.091s/read 0.175s->0.161s (nativeTrim343 mirror); 0.10.341 cover connect 0.108s->0.099s/read 0.190s->0.175s (nativeTrim341 mirror); 0.10.339 cover connect 0.117s->0.108s/read 0.206s->0.190s (nativeTrim339 mirror); 0.10.337 cover connect 0.127s->0.117s/read 0.224s->0.206s (nativeTrim337 mirror); 0.10.335 cover connect 0.138s->0.127s/read 0.243s->0.224s (nativeTrim335 mirror); 0.10.333 cover connect 0.150s->0.138s/read 0.264s->0.243s (nativeTrim333 mirror); 0.10.331 cover connect 0.163s->0.150s/read 0.287s->0.264s (nativeTrim331 mirror); 0.10.329 cover connect 0.177s->0.163s/read 0.312s->0.287s (nativeTrim329 mirror); 0.10.327 cover connect 0.192s->0.177s/read 0.339s->0.312s (nativeTrim327 mirror); 0.10.325 cover connect 0.209s->0.192s/read 0.368s->0.339s (nativeTrim325 mirror); 0.10.323 cover connect 0.227s->0.209s/read 0.400s->0.368s (nativeTrim323 mirror); 0.10.321 cover connect 0.247s->0.227s/read 0.435s->0.400s (nativeTrim321 mirror); 0.10.319 cover connect 0.268s->0.247s/read 0.473s->0.435s (nativeTrim319 mirror); 0.10.317 cover connect 0.291s->0.268s/read 0.514s->0.473s (nativeTrim317 mirror); 0.10.315 cover connect 0.316s->0.291s/read 0.559s->0.514s (nativeTrim315 mirror); 0.10.313 cover connect 0.344s->0.316s/read 0.608s->0.559s (nativeTrim313 mirror); 0.10.311 cover connect 0.374s->0.344s/read 0.661s->0.608s (nativeTrim311 mirror); 0.10.309 cover connect 0.407s->0.374s/read 0.719s->0.661s (nativeTrim309 mirror); 0.10.307 cover connect 0.442s->0.407s/read 0.782s->0.719s (nativeTrim307 mirror); 0.10.305 cover connect 0.48s->0.442s/read 0.85s->0.782s (nativeTrim305 mirror); 0.10.303 cover connect 0.52s->0.48s/read 0.92s->0.85s (nativeTrim303 mirror); 0.10.301 cover connect 0.56s->0.52s/read 1.0s->0.92s (nativeTrim301 mirror); 0.10.299 cover connect 0.61s->0.56s/read 1.09s->1.0s (nativeTrim299 mirror); 0.10.297 cover connect 0.66s->0.61s/read 1.19s->1.09s (nativeTrim297 mirror); 0.10.295 cover connect 0.72s->0.66s/read 1.29s->1.19s (nativeTrim295 mirror); 0.10.254 was 6s/8s: one hung cover held a permit while the bank page queued; 0.10.263 was 4s/6s; 0.10.265 was 3s/5s; 0.10.267 was 2.5s/4.5s; 0.10.269 was 2.2s/4s; 0.10.271 was 2s/3.6s; 0.10.273 was 1.8s/3.2s; 0.10.275 was 1.65s/2.95s; 0.10.277 was 1.52s/2.72s; 0.10.279 was 1.4s/2.5s; 0.10.281 was 1.29s/2.3s; 0.10.283 was 1.19s/2.12s; 0.10.285 was 1.09s/1.95s; 0.10.287 was 1.0s/1.79s; 0.10.289 was 0.92s/1.65s
                 instanceFollowRedirects = false
-                setRequestProperty("User-Agent", "TuxunGuess/0.10.244")
+                setRequestProperty("User-Agent", "TuxunGuess/1.10.33")
             }
             var code214 = -1
             var readFull214 = false
@@ -10140,7 +10453,8 @@ safeString(
                 } ?: throw IllegalStateException("读不到文件")
                 if (bytes.size > 8_000_000) {
                     (context as? android.app.Activity)?.runOnUiThread {
-                        noticeText.value = "文件太大，不导入。"
+                        // 1.10.20 name the byte caliber (JS char cap names its own)
+                        noticeText.value = "文件太大（超过 800 万字节），不导入。"
                     }
                     return@Thread
                 }
@@ -10179,7 +10493,7 @@ safeString(
                     verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("导出与导入", style = MaterialTheme.typography.bodyLargeEmphasized)
                     Text(
-                        "导出成绩、收藏、题单、规则预设、遇到次数、纠错标记与题库索引（换机不丢收割），文件名带日期；不含令牌、地图 Key、缓存和日志。导入先预览（会显示导出时间与版本），默认合并，不会静默覆盖。",
+                        "导出成绩、收藏、题单、规则预设、遇到次数、纠错标记、设置与题库索引（换机不丢收割），文件名带日期；不含令牌、地图 Key、缓存和日志。导入先预览（会显示导出时间与版本），默认合并，不会静默覆盖。",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -10324,30 +10638,50 @@ safeString(
                         if (error.isNotEmpty()) error else
                             // 0.10.98 name the backup + absent fields
                             // (kept local even on overwrite)
+                            // 1.10.28 overall copy length (see JS
+                            // lines): spaces/units tightened
+                            // again, footer one line.
+                            // 1.10.27 main-count copy length:
+                            // 1.10.26 shortened the JS extra/
+                            // settings lines, but this native
+                            // main paragraph + footer were
+                            // never counted in that bound and
+                            // still stacked a wall at the
+                            // largest font tier. Labels
+                            // shortened, every count and
+                            // absent-field verdict kept;
+                            // test_1127 asserts the maximal
+                            // main+footer length.
                             (if (pv.optString("exportedAt").isNotEmpty())
-                                "导出于 ${pv.optString("exportedAt").take(10)}" +
+                                "导出${pv.optString("exportedAt").take(10)}" +
                                     (if (pv.optString("fromVersion").isNotEmpty())
-                                        "（版本 ${pv.optString("fromVersion")}）" else "") +
+                                        "（${pv.optString("fromVersion")}）" else "") +
                                     "\n" else "") +
-                                "文件里有 ${pv.optInt("games")} 局历史、" +
-                                "${pv.optInt("dailyDays")} 天每日记录、" +
-                                (if (pv.optInt("favorites", -1) < 0) "收藏未包含（保留本机）、"
-                                 else "${pv.optInt("favorites")} 个收藏、") +
-                                (if (pv.optInt("collections", -1) < 0) "题单未包含（保留本机）。"
-                                 else "${pv.optInt("collections")} 份题单。") +
+                                "历史${pv.optInt("games")}局·" +
+                                "每日${pv.optInt("dailyDays")}天·" +
+                                (if (pv.optInt("favorites", -1) < 0) "收藏未含（留本机）·"
+                                 else "收藏${pv.optInt("favorites")}个·") +
+                                (if (pv.optInt("collections", -1) < 0) "题单未含（留本机）。"
+                                 else "题单${pv.optInt("collections")}份。") +
                                 // 0.10.106 absent field (-1) is kept
                                 // local, never shown as "0 in file"
                                 (if (pv.optInt("encounterStreets", -1) >= 0)
-                                    "\n遇到过的街 ${pv.optInt("encounterStreets")} 条" else "") +
+                                    "\n遇到街${pv.optInt("encounterStreets")}条" else "") +
                                 (if (pv.optInt("favCountries", -1) >= 0)
-                                    " · 收藏国家 ${pv.optInt("favCountries")} 个" else "") +
+                                    "·收藏国${pv.optInt("favCountries")}" else "") +
                                 (if (pv.optInt("favPlaces", -1) >= 0)
-                                    " · 收藏市区 ${pv.optInt("favPlaces")} 个。" else "") +
+                                    "·收藏市${pv.optInt("favPlaces")}。" else "") +
                                 // 0.10.138 index travels in the backup
                                 (if (pv.optInt("index", -1) >= 0)
-                                    "\n题库索引 ${pv.optInt("index")} 条 · 其中 ${pv.optInt("indexNew")} 条是本机没有的新街（导入与本机并集）" else "") + // 0.10.139 preview counts rows that will actually land
-                                "\n\n合并：本机记录保留，只补缺的（推荐）。\n" +
-                                "覆盖：本机成绩整体替换，不能恢复。",
+                                    "\n索引${pv.optInt("index")}条·新街${pv.optInt("indexNew")}条（与本机并集）" else "") + // 0.10.139 preview counts rows that will actually land
+                                // 1.10.17 JS-formatted lines (own leading
+                                // newline or empty): travelling fields the
+                                // preview omitted (presets/flags/encounters/
+                                // cumulative) and the settings block
+                                pv.optString("previewExtra126") +
+                                pv.optString("previewSettings126") +
+                                "\n\n合并保留本机，只补缺（推荐）；" +
+                                "覆盖整体替换，不能恢复。",
                     )
                 },
                 confirmButton = {
@@ -10396,7 +10730,7 @@ safeString(
                     Text("真的覆盖本机成绩？", style = MaterialTheme.typography.titleLargeEmphasized)
                 },
                 text = {
-                    Text("本机成绩、收藏、题单与规则预设会被文件里的整体替换，未打完的局也会清掉，不能恢复。只想补缺就选合并导入。")
+                    Text("本机成绩、收藏、题单、规则预设与设置（筛选/规则/地图源/外观/提醒等）会被文件里的整体替换，未打完的局也会清掉，不能恢复。只想补缺就选合并导入。")
                 },
                 confirmButton = {
                     Button(
@@ -10852,7 +11186,13 @@ safeString(
                                 style = MaterialTheme.typography.bodyLargeEmphasized,
                                 maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(
-                                "${e?.optInt("n") ?: 0} 题 · 当前可用 $avail 题 · 没遇到过 $colFresh 题",
+                                // 1.9.4 play record from meta (1.9.3
+                                // plays/firstTotal/bestTotal): shown
+                                // only once played, -1 never faked
+                                "${e?.optInt("n") ?: 0} 题 · 当前可用 $avail 题 · 没遇到过 $colFresh 题" +
+                                    if ((e?.optInt("plays") ?: 0) > 0)
+                                        " · 打过 ${e?.optInt("plays")} 次 · 首打 ${e?.optInt("firstTotal", -1)} · 最佳 ${e?.optInt("bestTotal", -1)}"
+                                    else "",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -11075,7 +11415,16 @@ safeString(
                             Column {
                                 Text("累计打完", style = MaterialTheme.typography.bodyMedium)
                                 Text("$games 局", style = MaterialTheme.typography.displaySmallEmphasized)
-                                Text("最佳连胜 $streakBest 题", style = MaterialTheme.typography.bodyLargeEmphasized)
+                                // 1.6.0 country hit rate + average distance (bridge
+                                // countryOkRate150/avgDistKm150, -1 = no data yet, hidden)
+                                Text(
+                                    "最佳连胜 $streakBest 题" +
+                                        (meta.value?.optInt("countryOkRate150", -1) ?: -1)
+                                            .let { if (it >= 0) " · 国家猜对率 $it%" else "" } +
+                                        (meta.value?.optInt("avgDistKm150", -1) ?: -1)
+                                            .let { if (it >= 0) " · 平均距离 $it km" else "" },
+                                    style = MaterialTheme.typography.bodyLargeEmphasized,
+                                )
                                 // 0.10.128 daily runs + level on the top card
                                 Text(
                                     "每日挑战打过 ${days.size} 天" +
@@ -12150,7 +12499,12 @@ safeString(
                                         "已关闭 ${disabledCodes.size} 国 · 逐国筛选、Google 覆盖模板、平衡器"
                                     else "逐国筛选、Google 覆盖模板、平衡器",
                                     Screen.SettingsFilter),
-                                Triple("数据", "保存日志与清除进度", Screen.SettingsData),
+                                // 1.6.0 local data footprint (bridge storageMb100_150 = MB x100)
+                                Triple("数据", "保存日志与清除进度" +
+                                    (meta.value?.optInt("storageMb100_150", -1) ?: -1).let {
+                                        if (it >= 0) " · 本机数据 ${it / 100}.${(it % 100).toString().padStart(2, '0')} MB"
+                                        else ""
+                                    }, Screen.SettingsData),
                             ).forEach { (label, desc, target) ->
                                 ListItem(
                                     headlineContent = {
@@ -13623,7 +13977,7 @@ safeString(
                             }
                             Column {
                                 Text("TuxunGuess", style = MaterialTheme.typography.headlineLargeEmphasized)
-                                Text("版本 1.0.0", style = MaterialTheme.typography.bodyMedium)
+                                Text("版本 1.10.33", style = MaterialTheme.typography.bodyMedium)
                                 Text("填令牌抽官方图库完整街景", style = MaterialTheme.typography.bodyMedium)
                             }
                         }

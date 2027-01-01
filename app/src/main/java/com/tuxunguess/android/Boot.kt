@@ -37,7 +37,7 @@ import android.widget.TextView
 import java.io.File
 
 object CrashLog {
-    private const val VERSION_LABEL = "0.10.106"
+    private const val VERSION_LABEL = "1.10.33" // 1.10.30 was stuck at 0.10.106: crash records carried a long-stale version; patch_native_1130 re-syncs from tools/version.txt each pack
     private val installed = java.util.concurrent.atomic.AtomicBoolean(false)
     // 0.10.77 concurrent crashes shared one tmp file; 0.10.79
     // ReentrantLock so the handler can tryLock with a deadline:
@@ -636,7 +636,7 @@ class BootActivity : Activity() {
         root.addView(button("安全模式进入（关高刷/动态色/预加载）") { enter(safe = true) })
         var cleared = false
         lateinit var clearBtn: Button
-        clearBtn = button("清缓存（不清成绩和令牌）") {
+        clearBtn = button("清缓存（不清成绩、令牌、备份、最新日志）") {
             if (!cleared) {
                 cleared = true
                 // 0.10.84 deleting the pano+tile caches (hundreds of
@@ -648,7 +648,7 @@ class BootActivity : Activity() {
                 Thread {
                     clearCaches()
                     runOnUiThread {
-                        clearBtn.text = "缓存已清除（成绩和令牌没动）"
+                        clearBtn.text = "缓存已清除（成绩、令牌、备份、最新日志没动）"
                     }
                 }.start()
             }
@@ -678,30 +678,156 @@ class BootActivity : Activity() {
         }
     }
 
-    // Panorama/tile/export caches only -- scores, saved game,
-    // token and settings are never touched.
+    // Panorama/tile caches plus crash-log exports only --
+    // scores, saved game, token and settings are never
+    // touched. 1.10.30 the export directory used to be
+    // deleted whole, taking the keep-newest-3 backups
+    // still awaiting their share target with it (the
+    // crash-export cleanup already counted .txt only);
+    // clear-cache deleted only tuxunguess-crash-*.txt
+    // there and backups/other exports stayed. 1.10.31
+    // it still deleted EVERY crash log, including the
+    // newest ones still awaiting their share target --
+    // the exact loss keep-newest-3 exists to prevent.
+    // Clear-cache now keeps the newest 3 crash logs
+    // (the backup/crash-export keep-3 caliber; the
+    // pre-1.10.28 fixed name counts as oldest) and
+    // deletes only older excess, looping to 3 and
+    // stopping on a failed delete like the export
+    // cleanup. Pano/tile still clear whole.
     private fun clearCaches() {
         try {
             listOf("pano-cache", "tile-cache").forEach { name ->
                 File(filesDir, name).listFiles()?.forEach { it.delete() }
             }
-            File(cacheDir, "export").listFiles()?.forEach { it.delete() }
+            val dir139 = File(cacheDir, "export")
+            while (true) {
+                val listed139 = dir139.listFiles() ?: break
+                var count139 = 0
+                var oldest139: File? = null
+                var oldestKey139 = ""
+                for (f139 in listed139) {
+                    if (!f139.name.startsWith("tuxunguess-crash-") ||
+                        !f139.name.endsWith(".txt")) continue
+                    count139++
+                    val key139 =
+                        if (f139.name == "tuxunguess-crash-log.txt")
+                            "" else f139.name
+                    if (oldest139 == null || key139 < oldestKey139) {
+                        oldest139 = f139
+                        oldestKey139 = key139
+                    }
+                }
+                if (count139 <= 3 || oldest139 == null) break
+                if (!oldest139.delete()) break
+            }
         } catch (_: Throwable) { }
     }
 
     private fun exportLog(text: String) {
+        // 1.10.29 Boot crash export background: this
+        // safe-page twin still ran mkdirs + writeText +
+        // listFiles/delete synchronously on the main
+        // thread (MainActivity's copy went background
+        // chunked+deadline in 0.10.361, the clear-cache
+        // button on this very page in 0.10.84), so slow
+        // or full storage froze the one page that must
+        // stay responsive after a crash and the share
+        // chooser never came back. Now the whole export
+        // runs on a background thread like its twins;
+        // the chooser fires from there once the file is
+        // written. (Smali reuses the clear-cache
+        // Runnable class already in the package, keyed
+        // by the String payload; no injected class.)
+        Thread { exportLog137(text) }.start()
+    }
+
+    private fun exportLog137(text: String) {
         try {
             val dir = File(cacheDir, "export").apply { mkdirs() }
-            dir.listFiles()?.forEach { it.delete() } // only newest export stays
-            val f = File(dir, "tuxunguess-crash-log.txt")
-            f.writeText(text)
+            // 1.10.28 crash filename, Boot twin of the
+            // MainActivity export: this safe-page copy
+            // still deleted EVERY export file (the
+            // keep-newest-3 backups awaiting their
+            // share target included; 1.10.27 fixed only
+            // the MainActivity twin) and wrote the
+            // fixed name that overwrote the previous
+            // crash log at the destination. Date+time
+            // name, subject names the file, cleanup
+            // after the chooser opens keeps newest 3
+            // .txt with the just-written file pinned.
+            // 1.10.29 cleanup loops until 3 remain (one
+            // oldest excess per export never converged
+            // from an excess start: each export added
+            // one and deleted one), a failed delete
+            // stops the loop instead of spinning, and
+            // the pre-1.10.28 fixed name counts as
+            // oldest (name order read
+            // tuxunguess-crash-log.txt as newest forever
+            // -- 'l' sorts after every dated year -- so
+            // it pinned a keep-3 slot for good). Backup
+            // .json/.csv files are never touched: the
+            // cleanup counts .txt only, and ordinary
+            // exports keep newest 3 per extension.
+            val stamp136 = java.text.SimpleDateFormat(
+                "yyyyMMdd-HHmmss", java.util.Locale.US)
+                .format(java.util.Date())
+            val f = File(dir, "tuxunguess-crash-$stamp136.txt")
+            // 1.10.29 chunked write under a 10.000s
+            // total deadline, the MainActivity twin's
+            // caliber; on expiry the partial file is
+            // deleted and no chooser fires. The record
+            // is bounded at 12000 chars, so this is
+            // normally one chunk -- the deadline guards
+            // the stalled-storage tail, off the UI
+            // thread either way.
+            val deadline137 =
+                System.currentTimeMillis() + 10_000L
+            val bytes137 = text.toByteArray(Charsets.UTF_8)
+            java.io.FileOutputStream(f).use { out137 ->
+                var off137 = 0
+                while (off137 < bytes137.size) {
+                    if (System.currentTimeMillis()
+                        > deadline137) {
+                        f.delete()
+                        throw IllegalStateException(
+                            "写入超时") // 1.10.29
+                    }
+                    val n137 = minOf(64 * 1024,
+                        bytes137.size - off137)
+                    out137.write(bytes137, off137, n137)
+                    off137 += n137
+                }
+            }
             val send = Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
                 putExtra(Intent.EXTRA_STREAM, ExportProvider.uriFor(f.name))
-                putExtra(Intent.EXTRA_SUBJECT, "TuxunGuess 崩溃日志")
+                putExtra(Intent.EXTRA_SUBJECT, f.name)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             startActivity(Intent.createChooser(send, "导出崩溃日志"))
+            while (true) {
+                val listed136 = dir.listFiles() ?: break
+                var count136 = 0
+                var oldest136: File? = null
+                var oldestKey137 = ""
+                for (f136 in listed136) {
+                    if (!f136.name.endsWith(".txt")
+                        || f136.name == f.name) continue
+                    count136++
+                    val key137 =
+                        if (f136.name
+                            == "tuxunguess-crash-log.txt")
+                            "" else f136.name
+                    if (oldest136 == null
+                        || key137 < oldestKey137) {
+                        oldest136 = f136
+                        oldestKey137 = key137
+                    }
+                }
+                if (count136 <= 2 || oldest136 == null) break
+                if (!oldest136.delete()) break
+            }
         } catch (_: Throwable) { }
     }
 }

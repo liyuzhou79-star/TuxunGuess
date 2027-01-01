@@ -35,7 +35,7 @@ class FakeImage {
   get src() { return this._src; }
 }
 const sandbox = {
-  console, setTimeout, clearTimeout, Math, JSON, Map, Set, Promise, URL,
+  console, setTimeout, clearTimeout, setInterval, clearInterval, Math, JSON, Map, Set, Promise, URL,
   performance: { now: () => Date.now() }, devicePixelRatio: 2,
   localStorage: { getItem: k => store[k] ?? null,
     setItem: (k, v) => { store[k] = String(v); },
